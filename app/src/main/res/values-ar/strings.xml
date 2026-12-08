@@ -232,4 +232,10 @@
         <item quantity="many">%d ساعة</item>
         <item quantity="other">%d ساعة</item>
     </plurals>
+
+    <!-- Installed anyway -->
+    <string name="installed_headline">تسلّل هذا التطبيق. لنُصلح ذلك.</string>
+    <string name="installed_sub">تم تثبيت %1$s للتو، لكنه في قائمة الحجب لديك.</string>
+    <string name="uninstall_now">إلغاء تثبيت %1$s</string>
+    <string name="later">لاحقًا</string>
 </resources>

@@ -3,6 +3,9 @@
 
     <!-- Lets us list the apps on the phone (so the user can pick one) and find the home screen.
          No INTERNET permission: nothing ever leaves the phone. -->
+    <!-- Lets PreBlock open Android's own uninstall dialog for a blocked app that got installed anyway -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />

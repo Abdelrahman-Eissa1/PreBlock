@@ -201,4 +201,10 @@
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>
     </plurals>
+
+    <!-- Installed anyway -->
+    <string name="installed_headline">It slipped through. Let\'s fix that.</string>
+    <string name="installed_sub">%1$s was just installed, but it\'s on your block list.</string>
+    <string name="uninstall_now">Uninstall %1$s</string>
+    <string name="later">Later</string>
 </resources>

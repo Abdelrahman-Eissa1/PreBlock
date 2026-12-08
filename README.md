@@ -20,7 +20,8 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 
 ## Features
 
-- **Block before install**: detects a blocked app's page or search in the Play Store and sends the user back.
+- **Block before install**: detects a blocked app's page or search in the Play Store and sends the user back; if a download already started, it taps the store's Cancel button.
+- **Safety net**: if a blocked app gets installed anyway, PreBlock notices at once and offers to uninstall it.
 - **Block on open**: shows a full-screen "blocked" page when a blocked app is opened.
 - **Block on the web**: detects a blocked app's website in common browsers.
 - **Flexible block list**: pick from popular apps in one tap, from the apps on the phone, or type any app's name with live suggestions as you type.

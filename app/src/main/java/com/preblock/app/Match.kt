@@ -33,6 +33,32 @@ object Match {
         return n.startsWith(t) && screen.any { nameMatches(it, name) }
     }
 
+    /** The tappable element showing one of [words] (e.g. the Play Store's Cancel button), or null. */
+    fun findButton(root: AccessibilityNodeInfo, words: Set<String>): AccessibilityNodeInfo? {
+        val stack = ArrayDeque<AccessibilityNodeInfo>()
+        stack.addLast(root)
+        var seen = 0
+        while (stack.isNotEmpty() && seen < 3000) {
+            val node = stack.removeLast()
+            seen++
+            val label = (node.text ?: node.contentDescription)?.toString()?.trim()
+            if (label != null && words.any { it.equals(label, ignoreCase = true) }) {
+                // The text is often inside the button: climb to the part that can be tapped
+                var n: AccessibilityNodeInfo? = node
+                var steps = 0
+                while (n != null && !n.isClickable && steps < 4) {
+                    n = n.parent
+                    steps++
+                }
+                if (n != null && n.isClickable) return n
+            }
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { stack.addLast(it) }
+            }
+        }
+        return null
+    }
+
     /** Text boxes on screen (search boxes, address bars). */
     fun editables(root: AccessibilityNodeInfo): List<AccessibilityNodeInfo> {
         val out = ArrayList<AccessibilityNodeInfo>()

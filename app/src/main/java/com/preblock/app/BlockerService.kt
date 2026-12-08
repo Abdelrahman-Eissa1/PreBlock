@@ -1,7 +1,10 @@
 package com.preblock.app
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -12,6 +15,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.content.ContextCompat
 
 /**
  * Watches which app is on screen and blocks:
@@ -75,11 +79,16 @@ class BlockerService : AccessibilityService() {
                 }
             }
 
-            // 3b. Already on its page or in search results: cover the screen, then go back under it
-            val hasInstall = texts.any { t -> INSTALL_WORDS.any { it.equals(t.trim(), ignoreCase = true) } }
-            val hit = if (hasInstall) targets.firstOrNull { t -> texts.any { Match.nameMatches(it, t.name) } } else null
+            // 3b. On its page or in search results: the page shows an action button for it
+            //     (Install, or Cancel while downloading, or Open if already installed).
+            //     Cover the screen, cancel any download that already started, then go back under it.
+            fun has(words: Set<String>) = texts.any { t -> words.any { it.equals(t.trim(), ignoreCase = true) } }
+            val cancel = Match.findButton(root, CANCEL_WORDS)
+            val onAppPage = has(INSTALL_WORDS) || has(OPEN_WORDS) || cancel != null
+            val hit = if (onAppPage) targets.firstOrNull { t -> texts.any { Match.nameMatches(it, t.name) } } else null
             if (hit != null) {
                 showShield(hit.name, BlockedActivity.REASON_INSTALL)
+                cancel?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                 goBack()
             }
             return
@@ -150,7 +159,41 @@ class BlockerService : AccessibilityService() {
         box.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }
 
+    // ---------- Safety net: a blocked app was installed anyway ----------
+
+    private val installWatcher = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
+            val pkg = intent.data?.schemeSpecificPart ?: return
+            labels.remove(pkg)
+            val label = labelOf(pkg)
+            val hit = Store.targets(this@BlockerService).firstOrNull { t ->
+                pkg in t.packages || (label != null && t.name.equals(label, ignoreCase = true))
+            } ?: return
+            Store.addBlock(this@BlockerService, hit.name, BlockedActivity.REASON_INSTALL)
+            val open = Intent(this@BlockerService, BlockedActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra(BlockedActivity.EXTRA_REASON, BlockedActivity.REASON_INSTALLED)
+                .putExtra(BlockedActivity.EXTRA_NAME, hit.name)
+                .putExtra(BlockedActivity.EXTRA_PACKAGE, pkg)
+            try {
+                startActivity(open)
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        val filter = IntentFilter(Intent.ACTION_PACKAGE_ADDED).apply { addDataScheme("package") }
+        ContextCompat.registerReceiver(this, installWatcher, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
     override fun onDestroy() {
+        try {
+            unregisterReceiver(installWatcher)
+        } catch (e: Exception) {
+        }
         handler.removeCallbacks(hideShield)
         hideShield.run()
         super.onDestroy()
@@ -204,6 +247,18 @@ class BlockerService : AccessibilityService() {
             "com.android.packageinstaller",
             "com.miui.securitycenter",
             "com.samsung.android.packageinstaller",
+        )
+
+        /** The Play Store's "Cancel" button (shown while downloading) in common languages. */
+        val CANCEL_WORDS = setOf(
+            "Cancel", "إلغاء", "Abbrechen", "Annuler", "Cancelar", "Annulla", "Annuleren", "Anuluj",
+            "İptal", "Отмена", "Batal", "لغو", "منسوخ کریں", "रद्द करें", "Hủy", "ยกเลิก", "キャンセル", "취소", "取消",
+        )
+
+        /** The Play Store's "Open" button (app already installed) in common languages. */
+        val OPEN_WORDS = setOf(
+            "Open", "فتح", "Öffnen", "Ouvrir", "Abrir", "Apri", "Openen", "Otwórz", "Aç", "Открыть",
+            "Buka", "باز کردن", "کھولیں", "खोलें", "Mở", "เปิด", "開く", "열기", "打开", "開啟",
         )
 
         /** The Play Store's "Install" button in common languages. */
