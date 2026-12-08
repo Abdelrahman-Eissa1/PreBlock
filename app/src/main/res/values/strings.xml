@@ -91,7 +91,7 @@
     <string name="lock_left">%1$dd %2$dh left</string>
     <string name="lock_until">Until %1$s</string>
     <string name="pin_card_title">PIN</string>
-    <string name="footer">Block it before it steals your time.</string>
+    <string name="footer">Block distractions. Unlock your day.</string>
     <string name="back_to_day">Back to my day</string>
     <string name="protect_headline">PreBlock is guarding itself</string>
     <string name="without_today">Day one without %1$s. Keep going!</string>

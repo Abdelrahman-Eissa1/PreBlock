@@ -102,7 +102,7 @@
     <string name="lock_left">متبقٍ %1$d يوم و%2$d ساعة</string>
     <string name="lock_until">حتى %1$s</string>
     <string name="pin_card_title">الرقم السري</string>
-    <string name="footer">احجبه قبل أن يسرق وقتك.</string>
+    <string name="footer">احجب المشتتات، وأطلق يومك.</string>
     <string name="back_to_day">العودة إلى يومي</string>
     <string name="protect_headline">PreBlock يحمي نفسه</string>
     <string name="without_today">اليوم الأول دون %1$s. واصل!</string>
