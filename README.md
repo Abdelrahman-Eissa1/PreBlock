@@ -35,7 +35,8 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Silent blocking in the Play Store**: a plain cover in the store's own colour hides the blocked app instantly, with no message.
 - **Motivational blocked screen**: opening a blocked app shows an animated, upbeat page with a streak and a tip instead of the app.
 - **Lively design**: red gradient header matching the launch screen with an animated logo (turning ring, breathing glow), colourful cards, bouncing buttons and staggered entrance animations, all drawn in code with no extra libraries.
-- **Bilingual**: full English and Arabic (right-to-left) interface.
+- **Bilingual**: full English and Arabic (right-to-left) interface, with an in-app language switch (per-app language via AppCompat).
+- **Custom PIN pad**: PreBlock-styled PIN pop-up with dots that fill as you type and a shake on a wrong PIN.
 - **Privacy-first**: no internet permission, no account, no analytics; all settings stay on the device.
 
 ## How it works

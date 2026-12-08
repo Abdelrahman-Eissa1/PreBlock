@@ -181,4 +181,10 @@
     <string name="remove_title">Remove %1$s?</string>
     <string name="remove_body">It will stop being blocked in the Play Store, as an app and on the web.</string>
     <string name="keep_blocked">Keep it blocked</string>
+
+    <!-- Language and PIN pop-up -->
+    <string name="lang_switch">العربية</string>
+    <string name="pin_enter_sub">Type the PIN you set for PreBlock.</string>
+    <string name="pin_new_sub">4 to 8 digits. Give it to a friend for extra protection.</string>
+    <string name="pin_try_again">Wrong PIN. Try again.</string>
 </resources>

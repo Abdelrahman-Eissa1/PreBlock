@@ -208,4 +208,10 @@
     <string name="remove_title">تشيل %1$s؟</string>
     <string name="remove_body">مش هيبقى محجوب تاني في Play Store ولا كتطبيق ولا على الويب.</string>
     <string name="keep_blocked">خليه محجوب</string>
+
+    <!-- Language and PIN pop-up -->
+    <string name="lang_switch">English</string>
+    <string name="pin_enter_sub">اكتب الرقم السري اللي حطيته لـ PreBlock.</string>
+    <string name="pin_new_sub">من 4 لـ 8 أرقام. اديه لصاحبك لو عايز حماية أكتر.</string>
+    <string name="pin_try_again">الرقم السري غلط. جرّب تاني.</string>
 </resources>

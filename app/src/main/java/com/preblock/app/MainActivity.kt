@@ -32,6 +32,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -176,6 +178,20 @@ class MainActivity : AppCompatActivity() {
             clipChildren = false
             clipToPadding = false
         }
+        box.addView(TextView(this).apply {
+            text = getString(R.string.lang_switch)
+            textSize = 13.5f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+            background = ripple(roundRect(0x33FFFFFF, dpf(18f)))
+            isClickable = true
+            setOnClickListener {
+                bounce(this)
+                switchLanguage()
+            }
+        }, LinearLayout.LayoutParams(wrap, wrap).apply { gravity = Gravity.END })
+
         val mark = MarkView(this).apply {
             isClickable = true
             contentDescription = getString(R.string.app_name)
@@ -236,6 +252,12 @@ class MainActivity : AppCompatActivity() {
             })
         }
         return pill
+    }
+
+    /** Switches between English and Arabic inside the app (the screen reloads in the new language). */
+    private fun switchLanguage() {
+        val arabic = resources.configuration.locales[0].language == "ar"
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(if (arabic) "en" else "ar"))
     }
 
     /** Three stat cards that count up: attempts stopped, apps blocked, best streak. */
@@ -1106,34 +1128,181 @@ class MainActivity : AppCompatActivity() {
             action()
             return
         }
-        askPin(getString(R.string.pin_enter)) { pin ->
-            if (Store.checkPin(this, pin)) action() else toast(getString(R.string.pin_wrong))
-        }
+        askPin(
+            getString(R.string.pin_enter), getString(R.string.pin_enter_sub),
+            check = { if (Store.checkPin(this, it)) null else getString(R.string.pin_try_again) }
+        ) { action() }
     }
 
-    private fun askPin(title: String, onPin: (String) -> Unit) {
+    /**
+     * PreBlock's own PIN pop-up: red lock badge, dots that fill as you type, a shake on a wrong PIN.
+     * [check] returns an error message to show (and keep the pop-up open), or null when the PIN is fine.
+     */
+    private fun askPin(title: String, subtitle: String, check: (String) -> String?, onPin: (String) -> Unit) {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(24), dp(28), dp(24), dp(20))
+            background = roundRect(Color.WHITE, dpf(28f))
+            elevation = dpf(12f)
+        }
+        card.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_lock)
+            setColorFilter(Color.WHITE)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR, intArrayOf(Palette.ROSE, Palette.CRIMSON)
+            ).apply { shape = GradientDrawable.OVAL }
+            elevation = dpf(4f)
+        }, LinearLayout.LayoutParams(dp(64), dp(64)))
+        card.addView(TextView(this).apply {
+            text = title
+            textSize = 22f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Palette.INK)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(14), 0, dp(4))
+        })
+        val sub = TextView(this).apply {
+            text = subtitle
+            textSize = 14.5f
+            setTextColor(Palette.MUTED)
+            gravity = Gravity.CENTER
+        }
+        card.addView(sub)
+
+        // Dots: 4 to start, more appear as you type (up to 8)
+        val dots = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(22), 0, dp(22))
+            isClickable = true
+        }
+        card.addView(dots, LinearLayout.LayoutParams(match, wrap))
+
+        // The real input is invisible; the dots show what you typed
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            hint = "••••"
+            filters = arrayOf<android.text.InputFilter>(android.text.InputFilter.LengthFilter(8))
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+            isCursorVisible = false
+            alpha = 0f
+            background = null
         }
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setView(padded(input))
-            .setPositiveButton(R.string.ok) { _, _ -> onPin(input.text.toString()) }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        card.addView(input, LinearLayout.LayoutParams(dp(1), dp(1)))
+
+        fun drawDots(count: Int, popLast: Boolean) {
+            dots.removeAllViews()
+            val slots = maxOf(4, count)
+            for (i in 0 until slots) {
+                val filled = i < count
+                val dot = View(this).apply {
+                    background = if (filled) circle(Palette.RED)
+                    else GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(Palette.BLUSH)
+                        setStroke(dp(2), 0x33E11D48)
+                    }
+                }
+                dots.addView(dot, LinearLayout.LayoutParams(dp(18), dp(18)).apply {
+                    marginStart = dp(7)
+                    marginEnd = dp(7)
+                })
+                if (popLast && filled && i == count - 1) {
+                    dot.scaleX = 0.4f
+                    dot.scaleY = 0.4f
+                    dot.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                        .setInterpolator(OvershootInterpolator(3f)).start()
+                }
+            }
+        }
+        drawDots(0, false)
+
+        var lastLength = 0
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(e: android.text.Editable?) {
+                val n = e?.length ?: 0
+                drawDots(n, n > lastLength)
+                lastLength = n
+                sub.text = subtitle
+                sub.setTextColor(Palette.MUTED)
+            }
+        })
+
+        fun submit() {
+            val pin = input.text.toString()
+            val error = if (pin.isEmpty()) subtitle else check(pin)
+            if (error == null) {
+                dialog.dismiss()
+                onPin(pin)
+            } else {
+                sub.text = error
+                sub.setTextColor(Palette.RED)
+                dots.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                ObjectAnimator.ofFloat(
+                    dots, View.TRANSLATION_X,
+                    0f, dpf(22f), -dpf(22f), dpf(15f), -dpf(15f), dpf(7f), -dpf(7f), 0f
+                ).setDuration(420).start()
+                input.setText("")
+            }
+        }
+
+        input.setOnEditorActionListener { _, _, _ -> submit(); true }
+        dots.setOnClickListener {
+            input.requestFocus()
+            (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .showSoftInput(input, 0)
+        }
+
+        card.addView(pillButton(getString(R.string.ok), filled = true) { submit() },
+            LinearLayout.LayoutParams(match, wrap))
+        card.addView(TextView(this).apply {
+            text = getString(R.string.cancel)
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Palette.MUTED)
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(14), dp(16), dp(4))
+            isClickable = true
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(match, wrap))
+
+        val frame = FrameLayout(this).apply {
+            setPadding(dp(24), dp(24), dp(24), dp(24))
+            addView(card)
+        }
+        dialog.setContentView(frame)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(match, wrap)
+            setGravity(Gravity.CENTER)
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        }
+        dialog.show()
+        input.requestFocus()
+
+        card.scaleX = 0.9f
+        card.scaleY = 0.9f
+        card.alpha = 0f
+        card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(260)
+            .setInterpolator(OvershootInterpolator(1.5f)).start()
     }
 
     private fun changePin() {
         withPin {
-            askPin(getString(R.string.pin_new)) { pin ->
-                if (pin.length < 4) {
-                    toast(getString(R.string.pin_short))
-                } else {
-                    Store.setPin(this, pin)
-                    toast(getString(R.string.pin_saved))
-                    render()
-                }
+            askPin(
+                getString(R.string.pin_new), getString(R.string.pin_new_sub),
+                check = { if (it.length < 4) getString(R.string.pin_short) else null }
+            ) { pin ->
+                Store.setPin(this, pin)
+                toast(getString(R.string.pin_saved))
+                render()
             }
         }
     }
