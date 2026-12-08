@@ -18,6 +18,38 @@ object Match {
         return t.length == n.length || !t[n.length].isLetterOrDigit()
     }
 
+    private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+
+    /**
+     * True if what the user [typed] in a search box is heading to [name]:
+     * it contains the whole name ("tik tok", "TIKTOK app"), or it is the start of the name
+     * while the screen already suggests the app (typing "tik" while "TikTok" is suggested).
+     */
+    fun typedMatches(typed: String, name: String, screen: List<String>): Boolean {
+        val t = norm(typed)
+        val n = norm(name)
+        if (t.length < 2 || n.isEmpty()) return false
+        if (t.contains(n)) return true
+        return n.startsWith(t) && screen.any { nameMatches(it, name) }
+    }
+
+    /** Text boxes on screen (search boxes, address bars). */
+    fun editables(root: AccessibilityNodeInfo): List<AccessibilityNodeInfo> {
+        val out = ArrayList<AccessibilityNodeInfo>()
+        val stack = ArrayDeque<AccessibilityNodeInfo>()
+        stack.addLast(root)
+        var seen = 0
+        while (stack.isNotEmpty() && seen < 3000) {
+            val node = stack.removeLast()
+            seen++
+            if (node.isEditable) out.add(node)
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { stack.addLast(it) }
+            }
+        }
+        return out
+    }
+
     /** True if a URL-like [text] is on [domain] or one of its subdomains. */
     fun urlHasDomain(text: String, domain: String): Boolean {
         val t = text.lowercase()

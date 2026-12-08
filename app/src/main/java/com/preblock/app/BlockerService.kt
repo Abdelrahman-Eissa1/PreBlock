@@ -2,8 +2,16 @@ package com.preblock.app
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
-import android.widget.Toast
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.TextView
 
 /**
  * Watches which app is on screen and blocks:
@@ -17,7 +25,6 @@ class BlockerService : AccessibilityService() {
 
     private var lastBlockAt = 0L
     private var lastBackAt = 0L
-    private var lastToastAt = 0L
     private val labels = HashMap<String, String?>()
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -54,14 +61,27 @@ class BlockerService : AccessibilityService() {
         //    The Play Store home page is left alone, so the store stays usable.
         if (pkg == PLAY_STORE) {
             val root = rootInActiveWindow ?: return
-            val typed = Match.texts(root, urlOnly = true)
             val texts = Match.texts(root)
-            val hasInstall = texts.any { t -> INSTALL_WORDS.any { it.equals(t.trim(), ignoreCase = true) } }
-            val hit = targets.firstOrNull { t ->
-                typed.any { Match.nameMatches(it, t.name) } ||
-                        (hasInstall && texts.any { Match.nameMatches(it, t.name) })
+            val boxes = Match.editables(root)
+
+            // 3a. Being typed in the search box: clear it before the search is even sent
+            for (box in boxes) {
+                val typed = box.text?.toString() ?: continue
+                val hit = targets.firstOrNull { Match.typedMatches(typed, it.name, texts) }
+                if (hit != null) {
+                    showShield(getString(R.string.blocked_title_install, hit.name))
+                    clearText(box)
+                    return
+                }
             }
-            if (hit != null) goBack(BlockedActivity.REASON_INSTALL, hit.name)
+
+            // 3b. Already on its page or in search results: cover the screen, then go back under it
+            val hasInstall = texts.any { t -> INSTALL_WORDS.any { it.equals(t.trim(), ignoreCase = true) } }
+            val hit = if (hasInstall) targets.firstOrNull { t -> texts.any { Match.nameMatches(it, t.name) } } else null
+            if (hit != null) {
+                showShield(getString(R.string.blocked_title_install, hit.name))
+                goBack()
+            }
             return
         }
 
@@ -72,25 +92,80 @@ class BlockerService : AccessibilityService() {
             val hit = targets.firstOrNull { t ->
                 t.domains.any { d -> urls.any { Match.urlHasDomain(it, d) } }
             }
-            if (hit != null) goBack(BlockedActivity.REASON_SITE, hit.name)
+            if (hit != null) {
+                showShield(getString(R.string.blocked_title_site, hit.name))
+                goBack()
+            }
         }
     }
 
+    // ---------- Shield: a full-screen cover drawn over other apps the moment something is detected ----------
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var shield: TextView? = null
+    private val hideShield = Runnable {
+        shield?.let {
+            try {
+                (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it)
+            } catch (e: Exception) {
+            }
+        }
+        shield = null
+    }
+
+    private fun showShield(message: String) {
+        val current = shield
+        if (current != null) {
+            current.text = "🛑\n\n$message"
+        } else {
+            val view = TextView(this).apply {
+                text = "🛑\n\n$message"
+                textSize = 22f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setBackgroundColor(0xFFE11D48.toInt())
+                val pad = (32 * resources.displayMetrics.density).toInt()
+                setPadding(pad, pad, pad, pad)
+            }
+            val params = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.OPAQUE
+            )
+            try {
+                (getSystemService(WINDOW_SERVICE) as WindowManager).addView(view, params)
+                shield = view
+            } catch (e: Exception) {
+                return
+            }
+        }
+        handler.removeCallbacks(hideShield)
+        handler.postDelayed(hideShield, 1500)
+    }
+
+    private fun clearText(box: AccessibilityNodeInfo) {
+        val args = Bundle()
+        args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "")
+        box.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(hideShield)
+        hideShield.run()
+        super.onDestroy()
+    }
+
     /**
-     * Used in the Play Store and browsers: press Back (again and again if needed) instead of
+     * Used in the Play Store and browsers, under the shield: press Back (again if needed) instead of
      * going home, because those apps reopen on the last page and would stay stuck on the block.
      */
-    private fun goBack(reason: String, name: String) {
+    private fun goBack() {
         val now = System.currentTimeMillis()
-        if (now - lastBackAt < 700) return
+        if (now - lastBackAt < 400) return
         lastBackAt = now
         performGlobalAction(GLOBAL_ACTION_BACK)
-        if (now - lastToastAt > 4000) {
-            lastToastAt = now
-            val res = if (reason == BlockedActivity.REASON_SITE) R.string.blocked_title_site
-            else R.string.blocked_title_install
-            Toast.makeText(this, getString(res, name), Toast.LENGTH_SHORT).show()
-        }
     }
 
     private fun labelOf(pkg: String): String? {

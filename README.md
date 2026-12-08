@@ -47,6 +47,7 @@ PreBlock runs an Android `AccessibilityService`, the only API that lets a regula
 Design decisions:
 
 - **Back instead of Home in the Play Store and browsers**: those apps reopen on their last page, so going Home would trap the user on the block. Pressing Back steps out cleanly.
+- **Block before it appears**: the search box is watched as the user types. Once the text heads to a blocked app's name and the Play Store suggests it, the box is cleared before the search is sent. Whenever a block happens, a full-screen accessibility overlay covers the screen first, so the blocked app's results are never seen.
 - **Install-button check**: a Play Store page is blocked only when it shows the blocked app together with an Install button (in 20 languages) or when the app's name is typed into search, so the store's home page stays usable.
 - **No internet permission**: makes the privacy promise verifiable and keeps the Google Play Data Safety answers simple.
 
