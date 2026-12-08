@@ -89,7 +89,7 @@ class BlockerService : AccessibilityService() {
             if (hit != null) {
                 showShield(hit.name, BlockedActivity.REASON_INSTALL)
                 cancel?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                goBack()
+                resetPlayStore()
             }
             return
         }
@@ -113,13 +113,14 @@ class BlockerService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var shield: View? = null
     private val hideShield = Runnable {
-        shield?.let {
+        val view = shield ?: return@Runnable
+        view.animate().alpha(0f).setDuration(260).withEndAction {
             try {
-                (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it)
+                (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)
             } catch (e: Exception) {
             }
-        }
-        shield = null
+            if (shield === view) shield = null
+        }.start()
     }
 
     /**
@@ -128,7 +129,12 @@ class BlockerService : AccessibilityService() {
      * the blocked app simply never shows, and the cover lifts once we've gone back.
      */
     private fun showShield(name: String, kind: String) {
-        if (shield == null) {
+        val current = shield
+        if (current != null) {
+            // Still showing (or fading out): keep it fully visible a little longer
+            current.animate().cancel()
+            current.alpha = 1f
+        } else {
             val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                     Configuration.UI_MODE_NIGHT_YES
             val view = View(this).apply {
@@ -139,7 +145,7 @@ class BlockerService : AccessibilityService() {
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.OPAQUE
+                PixelFormat.TRANSLUCENT
             )
             try {
                 (getSystemService(WINDOW_SERVICE) as WindowManager).addView(view, params)
@@ -150,7 +156,7 @@ class BlockerService : AccessibilityService() {
             }
         }
         handler.removeCallbacks(hideShield)
-        handler.postDelayed(hideShield, 700)
+        handler.postDelayed(hideShield, 900)
     }
 
     private fun clearText(box: AccessibilityNodeInfo) {
@@ -195,7 +201,13 @@ class BlockerService : AccessibilityService() {
         } catch (e: Exception) {
         }
         handler.removeCallbacks(hideShield)
-        hideShield.run()
+        shield?.let {
+            try {
+                (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(it)
+            } catch (e: Exception) {
+            }
+        }
+        shield = null
         super.onDestroy()
     }
 
@@ -203,6 +215,29 @@ class BlockerService : AccessibilityService() {
      * Used in the Play Store and browsers, under the shield: press Back (again if needed) instead of
      * going home, because those apps reopen on the last page and would stay stuck on the block.
      */
+    private var lastResetAt = 0L
+
+    /**
+     * Restarts the Play Store on its home page in one step (under the cover), instead of pressing
+     * Back again and again through pages that still show the blocked app. This avoids flicker.
+     */
+    private fun resetPlayStore() {
+        val now = System.currentTimeMillis()
+        if (now - lastResetAt < 1500) return
+        lastResetAt = now
+        val home = packageManager.getLaunchIntentForPackage(PLAY_STORE)
+        if (home == null) {
+            goBack()
+            return
+        }
+        home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        try {
+            startActivity(home)
+        } catch (e: Exception) {
+            goBack()
+        }
+    }
+
     private fun goBack() {
         val now = System.currentTimeMillis()
         if (now - lastBackAt < 400) return
