@@ -15,6 +15,9 @@ data class BlockTarget(
     val addedAt: Long
 )
 
+/** One time PreBlock stopped something: when, which app, and how (install, app, site, protect). */
+data class BlockEvent(val time: Long, val name: String, val kind: String)
+
 /** Everything is saved only on the phone, in SharedPreferences. */
 object Store {
     private const val PREFS = "preblock"
@@ -25,6 +28,7 @@ object Store {
     private const val K_PAUSE = "pause_until"
     private const val K_LOCK_START = "lock_start"
     private const val K_BLOCKS = "blocks"
+    private const val K_LOG = "log"
 
     @Volatile
     private var cache: List<BlockTarget>? = null
@@ -120,7 +124,29 @@ object Store {
     /** How many times PreBlock stopped a blocked app, page or website. */
     fun blockCount(ctx: Context) = prefs(ctx).getInt(K_BLOCKS, 0)
 
-    fun addBlock(ctx: Context) = prefs(ctx).edit().putInt(K_BLOCKS, blockCount(ctx) + 1).apply()
+    /** Counts a block and keeps the last 100 in a history list. */
+    fun addBlock(ctx: Context, name: String, kind: String) {
+        val list = listOf(BlockEvent(System.currentTimeMillis(), name, kind)) + log(ctx).take(99)
+        val arr = JSONArray()
+        for (e in list) {
+            arr.put(JSONObject().put("t", e.time).put("n", e.name).put("k", e.kind))
+        }
+        prefs(ctx).edit()
+            .putInt(K_BLOCKS, blockCount(ctx) + 1)
+            .putString(K_LOG, arr.toString())
+            .apply()
+    }
+
+    /** Recent blocks, newest first. */
+    fun log(ctx: Context): List<BlockEvent> = try {
+        val arr = JSONArray(prefs(ctx).getString(K_LOG, "[]") ?: "[]")
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            BlockEvent(o.getLong("t"), o.getString("n"), o.getString("k"))
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
 
     // ---------- Protecting PreBlock itself ----------
 

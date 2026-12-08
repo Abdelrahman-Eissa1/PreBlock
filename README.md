@@ -28,6 +28,8 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **PIN**: required to remove apps or pause protection, so a friend or family member can hold it.
 - **Self-protection**: blocks the app's own settings and uninstall pages while the lock or PIN is on.
 - **Progress and stats**: animated counters for attempts stopped, apps blocked and best streak, plus a "days strong" streak on every app.
+- **Tappable stats**: each stat card opens a sheet: blocked apps with streaks, attempts stopped per app with a recent history, and streak badges (1 to 100 days) with progress to the next one.
+- **Logo surprise**: tap the logo and it spins, bursts confetti and shows a motivational line.
 - **Daily habit tips**: 20 practical tips on doom scrolling, phone habits and focus, one per day in an animated card, and a random one on the blocked screen.
 - **Silent blocking in the Play Store**: a plain cover in the store's own colour hides the blocked app instantly, with no message.
 - **Motivational blocked screen**: opening a blocked app shows an animated, upbeat page with a streak and a tip instead of the app.

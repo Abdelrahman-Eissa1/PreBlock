@@ -148,4 +148,56 @@
         <item>👀|ريّح عينك|كل 20 دقيقة قدام الشاشة، بص على حاجة بعيدة حوالي 6 متر لمدة 20 ثانية.</item>
         <item>💬|وقعت؟ ابدأ تاني ومتستسلمش|غلطة واحدة مش بتمسح تقدّمك. احجبه تاني وكمّل.</item>
     </string-array>
+
+    <!-- Pop-ups and logo -->
+    <string name="got_it">تمام</string>
+    <string name="sheet_apps_title">تطبيقاتك المحجوبة</string>
+    <string name="sheet_apps_sub">كل حاجة PreBlock مبعّدها عنك دلوقتي.</string>
+    <string name="sheet_attempts_title">محاولات اتمنعت</string>
+    <plurals name="attempts_total">
+        <item quantity="zero">PreBlock لسه ماوقفش حاجة.</item>
+        <item quantity="one">PreBlock وقف جنبك مرة واحدة.</item>
+        <item quantity="two">PreBlock وقف جنبك مرتين.</item>
+        <item quantity="few">PreBlock وقف جنبك %d مرات.</item>
+        <item quantity="many">PreBlock وقف جنبك %d مرة.</item>
+        <item quantity="other">PreBlock وقف جنبك %d مرة.</item>
+    </plurals>
+    <string name="attempts_empty">لسه مفيش حاجة اتمنعت. لما PreBlock يحجب حاجة هتظهر هنا.</string>
+    <string name="sheet_by_app">حسب التطبيق</string>
+    <string name="sheet_recent">الأحدث</string>
+    <plurals name="times">
+        <item quantity="zero">اتمنع %d مرة</item>
+        <item quantity="one">اتمنع مرة واحدة</item>
+        <item quantity="two">اتمنع مرتين</item>
+        <item quantity="few">اتمنع %d مرات</item>
+        <item quantity="many">اتمنع %d مرة</item>
+        <item quantity="other">اتمنع %d مرة</item>
+    </plurals>
+    <string name="kind_install">Play Store</string>
+    <string name="kind_app">فتح التطبيق</string>
+    <string name="kind_site">موقع</string>
+    <string name="kind_protect">محاولة قفل PreBlock</string>
+    <string name="sheet_streak_title">السلاسل والشارات</string>
+    <string name="sheet_streak_sub">كل يوم التطبيق بيفضل فيه محجوب بيتحسب. افتح شارة عند كل مرحلة.</string>
+    <string name="badges_title">الشارات</string>
+    <string name="sheet_streaks">سلاسلك</string>
+    <string name="all_badges">فتحت كل الشارات! 👑</string>
+    <plurals name="next_badge">
+        <item quantity="zero">الشارة الجاية %1$s بعد %2$d يوم</item>
+        <item quantity="one">الشارة الجاية %1$s بعد يوم</item>
+        <item quantity="two">الشارة الجاية %1$s بعد يومين</item>
+        <item quantity="few">الشارة الجاية %1$s بعد %2$d أيام</item>
+        <item quantity="many">الشارة الجاية %1$s بعد %2$d يوم</item>
+        <item quantity="other">الشارة الجاية %1$s بعد %2$d يوم</item>
+    </plurals>
+    <string-array name="logo_quotes">
+        <item>الانتصارات الصغيرة بتتجمع. 🌱</item>
+        <item>انت اللي بتتحكم في موبايلك، مش العكس. 💪</item>
+        <item>سكرول أقل، لحظة أكتر. ✨</item>
+        <item>تركيزك قوة خارقة. 🧠</item>
+        <item>الزهق بداية الأفكار الحلوة. 💡</item>
+        <item>ارفع عينك. الحياة بتحصل دلوقتي. 🌅</item>
+        <item>تقدّم، مش كمال. 🚀</item>
+        <item>كل رغبة بتقاومها بتسهّل اللي بعدها. 🔥</item>
+    </string-array>
 </resources>

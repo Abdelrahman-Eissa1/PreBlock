@@ -133,4 +133,44 @@
         <item>👀|Rest your eyes|Every 20 minutes of screen time, look at something about 6 metres away for 20 seconds.</item>
         <item>💬|Slipped? Restart, don\'t quit|One slip doesn\'t erase your progress. Block it again and keep going.</item>
     </string-array>
+
+    <!-- Pop-ups and logo -->
+    <string name="got_it">Got it</string>
+    <string name="sheet_apps_title">Your blocked apps</string>
+    <string name="sheet_apps_sub">Everything PreBlock is keeping away from you right now.</string>
+    <string name="sheet_attempts_title">Attempts stopped</string>
+    <plurals name="attempts_total">
+        <item quantity="one">PreBlock had your back %d time.</item>
+        <item quantity="other">PreBlock had your back %d times.</item>
+    </plurals>
+    <string name="attempts_empty">Nothing stopped yet. When PreBlock blocks something, it shows up here.</string>
+    <string name="sheet_by_app">By app</string>
+    <string name="sheet_recent">Recent</string>
+    <plurals name="times">
+        <item quantity="one">Stopped %d time</item>
+        <item quantity="other">Stopped %d times</item>
+    </plurals>
+    <string name="kind_install">Play Store</string>
+    <string name="kind_app">Opened the app</string>
+    <string name="kind_site">Website</string>
+    <string name="kind_protect">Tried to turn off PreBlock</string>
+    <string name="sheet_streak_title">Streaks and badges</string>
+    <string name="sheet_streak_sub">Every day an app stays blocked counts. Unlock a badge at each milestone.</string>
+    <string name="badges_title">Badges</string>
+    <string name="sheet_streaks">Your streaks</string>
+    <string name="all_badges">All badges unlocked! 👑</string>
+    <plurals name="next_badge">
+        <item quantity="one">Next badge %1$s in %2$d day</item>
+        <item quantity="other">Next badge %1$s in %2$d days</item>
+    </plurals>
+    <string-array name="logo_quotes">
+        <item>Small wins add up. 🌱</item>
+        <item>You run your phone. Not the other way round. 💪</item>
+        <item>One less scroll, one more moment. ✨</item>
+        <item>Your focus is a superpower. 🧠</item>
+        <item>Boredom is where good ideas start. 💡</item>
+        <item>Look up. Life is happening. 🌅</item>
+        <item>Progress, not perfection. 🚀</item>
+        <item>Every urge you skip makes the next one easier. 🔥</item>
+    </string-array>
 </resources>

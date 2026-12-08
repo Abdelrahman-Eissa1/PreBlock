@@ -69,7 +69,7 @@ class BlockerService : AccessibilityService() {
                 val typed = box.text?.toString() ?: continue
                 val hit = targets.firstOrNull { Match.typedMatches(typed, it.name, texts) }
                 if (hit != null) {
-                    showShield()
+                    showShield(hit.name, BlockedActivity.REASON_INSTALL)
                     clearText(box)
                     return
                 }
@@ -79,7 +79,7 @@ class BlockerService : AccessibilityService() {
             val hasInstall = texts.any { t -> INSTALL_WORDS.any { it.equals(t.trim(), ignoreCase = true) } }
             val hit = if (hasInstall) targets.firstOrNull { t -> texts.any { Match.nameMatches(it, t.name) } } else null
             if (hit != null) {
-                showShield()
+                showShield(hit.name, BlockedActivity.REASON_INSTALL)
                 goBack()
             }
             return
@@ -93,7 +93,7 @@ class BlockerService : AccessibilityService() {
                 t.domains.any { d -> urls.any { Match.urlHasDomain(it, d) } }
             }
             if (hit != null) {
-                showShield()
+                showShield(hit.name, BlockedActivity.REASON_SITE)
                 goBack()
             }
         }
@@ -118,7 +118,7 @@ class BlockerService : AccessibilityService() {
      * drawn over the screen the moment a blocked app is detected. No text, no message:
      * the blocked app simply never shows, and the cover lifts once we've gone back.
      */
-    private fun showShield() {
+    private fun showShield(name: String, kind: String) {
         if (shield == null) {
             val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                     Configuration.UI_MODE_NIGHT_YES
@@ -135,7 +135,7 @@ class BlockerService : AccessibilityService() {
             try {
                 (getSystemService(WINDOW_SERVICE) as WindowManager).addView(view, params)
                 shield = view
-                Store.addBlock(this)
+                Store.addBlock(this, name, kind)
             } catch (e: Exception) {
                 return
             }
@@ -180,7 +180,7 @@ class BlockerService : AccessibilityService() {
 
     private fun block(reason: String, name: String) {
         lastBlockAt = System.currentTimeMillis()
-        Store.addBlock(this)
+        Store.addBlock(this, name, reason)
         performGlobalAction(GLOBAL_ACTION_HOME)
         val intent = Intent(this, BlockedActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
