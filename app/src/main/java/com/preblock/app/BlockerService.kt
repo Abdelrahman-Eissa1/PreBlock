@@ -90,6 +90,8 @@ class BlockerService : AccessibilityService() {
                 showShield(hit.name, BlockedActivity.REASON_INSTALL)
                 cancel?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                 resetPlayStore()
+            } else {
+                liftShieldSoon()
             }
             return
         }
@@ -104,6 +106,8 @@ class BlockerService : AccessibilityService() {
             if (hit != null) {
                 showShield(hit.name, BlockedActivity.REASON_SITE)
                 goBack()
+            } else {
+                liftShieldSoon()
             }
         }
     }
@@ -112,9 +116,21 @@ class BlockerService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var shield: View? = null
+    private var shieldShownAt = 0L
+
+    /**
+     * Called when the screen under the cover no longer shows anything blocked: lift the cover
+     * right away (after a tiny minimum, so it never blinks on and off), instead of waiting.
+     */
+    private fun liftShieldSoon() {
+        if (shield == null) return
+        val shownFor = System.currentTimeMillis() - shieldShownAt
+        handler.removeCallbacks(hideShield)
+        handler.postDelayed(hideShield, (120 - shownFor).coerceAtLeast(0))
+    }
     private val hideShield = Runnable {
         val view = shield ?: return@Runnable
-        view.animate().alpha(0f).setDuration(260).withEndAction {
+        view.animate().alpha(0f).setDuration(110).withEndAction {
             try {
                 (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)
             } catch (e: Exception) {
@@ -150,6 +166,7 @@ class BlockerService : AccessibilityService() {
             try {
                 (getSystemService(WINDOW_SERVICE) as WindowManager).addView(view, params)
                 shield = view
+                shieldShownAt = System.currentTimeMillis()
                 Store.addBlock(this, name, kind)
             } catch (e: Exception) {
                 return
