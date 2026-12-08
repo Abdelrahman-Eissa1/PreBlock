@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">احجب التطبيقات قبل ما تقدر حتى تنزّلها.</string>
+
+    <string name="status_on">✅ الحماية شغّالة</string>
+    <string name="status_off">⚠️ الحماية مقفولة</string>
+    <string name="status_off_hint">PreBlock مش هيقدر يحجب أي حاجة غير لما تشغّله.</string>
+    <string name="turn_on">شغّل الحماية</string>
+    <string name="turn_on_first">شغّل الحماية الأول.</string>
+    <string name="find_in_settings">دوّر على PreBlock في القائمة وشغّله.</string>
+
+    <string name="disclosure_title">ليه PreBlock محتاج خدمة إمكانية الوصول (Accessibility)</string>
+    <string name="disclosure_body">PreBlock بيستخدم خدمة إمكانية الوصول عشان يعرف إيه التطبيق أو الصفحة اللي على شاشتك.\n\nوبيستخدمها بس عشان:\n• يمنعك تفتح التطبيقات اللي حجبتها\n• يمنعك تلاقيها وتنزّلها من Play Store\n• يمنعك تفتح مواقعها من المتصفح\n• يمنع إن PreBlock يتقفل وانت مفعّل القفل أو الرقم السري\n\nPreBlock مش بيجمع ولا بيحفظ ولا بيشارك أي حاجة بتشوفها أو بتكتبها. ومالوش صلاحية إنترنت، يعني مفيش أي حاجة بتخرج من موبايلك.</string>
+    <string name="agree">موافق</string>
+    <string name="decline">مش موافق</string>
+
+    <string name="blocked_apps">التطبيقات المحجوبة</string>
+    <string name="empty_list">لسه مفيش حاجة محجوبة. ضيف تطبيق من تحت.</string>
+    <string name="add_popular">+ ضيف تطبيق مشهور</string>
+    <string name="add_installed">+ ضيف تطبيق موجود على الموبايل</string>
+    <string name="add_by_name">+ ضيف أي تطبيق بالاسم</string>
+    <string name="add_by_name_help">اكتب اسم التطبيق زي ما بيظهر في Play Store. PreBlock هيحجبه في Play Store ولو اتنزّل كمان.</string>
+    <string name="add_by_name_hint">مثلًا Bigo Live</string>
+    <string name="add">إضافة</string>
+    <string name="already_added">التطبيق ده محجوب بالفعل.</string>
+    <string name="remove">شيل</string>
+    <string name="locked_short">🔒 مقفول</string>
+    <string name="locked_cant_remove">القائمة مقفولة لحد %1$s.</string>
+
+    <string name="lock_title">قفل الالتزام</string>
+    <string name="lock_none">اقفل القائمة كام يوم. محدش، ولا حتى انت، هيقدر يشيل تطبيقات أو يقفل PreBlock لحد ما المدة تخلص.</string>
+    <string name="lock_active">🔒 مقفولة لحد %1$s. مش هينفع تشيل حاجة أو تقفل PreBlock قبل كده.</string>
+    <string name="lock_button">اقفل القائمة</string>
+    <string name="lock_pick">تقفلها قد إيه؟</string>
+    <string name="lock_confirm_title">متأكد؟</string>
+    <string name="lock_confirm_body">لمدة %1$s مش هتقدر تشيل تطبيقات أو تقفل الحماية أو تمسح PreBlock. ومش هينفع تلغي ده.</string>
+
+    <string name="pin_title">الرقم السري</string>
+    <string name="pin_off">حط رقم سري عشان محدش يقدر يشيل تطبيقات أو يمسح PreBlock من غيره. مفيد لو صاحبك أو حد من أهلك هو اللي معاه الرقم.</string>
+    <string name="pin_on">فيه رقم سري. هتحتاجه عشان تشيل تطبيقات أو توقّف الحماية.</string>
+    <string name="pin_set">حط رقم سري</string>
+    <string name="pin_change">غيّر الرقم السري</string>
+    <string name="pin_enter">اكتب الرقم السري</string>
+    <string name="pin_new">اختار رقم سري جديد</string>
+    <string name="pin_wrong">الرقم السري غلط.</string>
+    <string name="pin_short">الرقم السري لازم يكون 4 أرقام على الأقل.</string>
+    <string name="pin_saved">الرقم السري اتحفظ.</string>
+    <string name="pause_protection">وقّف الحماية 5 دقايق (عشان تمسح التطبيق)</string>
+    <string name="pause_done">الحماية واقفة 5 دقايق. تقدر تقفل أو تمسح PreBlock دلوقتي.</string>
+
+    <string name="blocked_title_app">%1$s محجوب</string>
+    <string name="blocked_title_install">تنزيل %1$s محجوب</string>
+    <string name="blocked_title_site">%1$s محجوب</string>
+    <string name="blocked_title_protect">%1$s محمي</string>
+    <string name="blocked_sub">انت اللي اخترت تحجب ده. خليك قوي 💪</string>
+    <string name="blocked_sub_protect">إعدادات PreBlock مقفولة. عشان تقفله، افتح PreBlock ووقّف الحماية بالرقم السري.</string>
+
+    <string name="ok">تمام</string>
+    <string name="cancel">إلغاء</string>
+
+    <string name="service_description">PreBlock بيحجب التطبيقات اللي اخترتها: بيمنع فتحها، وتنزيلها من Play Store، وفتح مواقعها. مفيش أي بيانات بتتجمع أو تتشارك.</string>
+
+    <plurals name="clean_days">
+        <item quantity="zero">محجوب من النهارده</item>
+        <item quantity="one">محجوب بقاله يوم</item>
+        <item quantity="two">محجوب بقاله يومين</item>
+        <item quantity="few">محجوب بقاله %d أيام</item>
+        <item quantity="many">محجوب بقاله %d يوم</item>
+        <item quantity="other">محجوب بقاله %d يوم</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="zero">%d يوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومين</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يوم</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+</resources>

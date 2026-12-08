@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">PreBlock</string>
+    <string name="tagline">Block apps before you can even install them.</string>
+
+    <string name="status_on">✅ Protection is ON</string>
+    <string name="status_off">⚠️ Protection is OFF</string>
+    <string name="status_off_hint">PreBlock can\'t block anything until you turn it on.</string>
+    <string name="turn_on">Turn on protection</string>
+    <string name="turn_on_first">Turn on protection first.</string>
+    <string name="find_in_settings">Find PreBlock in the list and turn it on.</string>
+
+    <string name="disclosure_title">Why PreBlock needs Accessibility</string>
+    <string name="disclosure_body">PreBlock uses the Accessibility service to see which app or page is on your screen.\n\nIt uses this only to:\n• stop you from opening the apps you blocked\n• stop you from finding and installing them in the Play Store\n• stop you from opening their websites in your browser\n• stop PreBlock from being turned off while your lock or PIN is on\n\nPreBlock does not collect, save or share anything you see or type. It has no internet access, so nothing ever leaves your phone.</string>
+    <string name="agree">Agree</string>
+    <string name="decline">Decline</string>
+
+    <string name="blocked_apps">Blocked apps</string>
+    <string name="empty_list">Nothing is blocked yet. Add an app below.</string>
+    <string name="add_popular">+ Add a popular app</string>
+    <string name="add_installed">+ Add an app on this phone</string>
+    <string name="add_by_name">+ Add any app by name</string>
+    <string name="add_by_name_help">Type the app\'s name as the Play Store shows it. PreBlock will block it in the Play Store and if it gets installed.</string>
+    <string name="add_by_name_hint">e.g. Bigo Live</string>
+    <string name="add">Add</string>
+    <string name="already_added">That app is already blocked.</string>
+    <string name="remove">Remove</string>
+    <string name="locked_short">🔒 Locked</string>
+    <string name="locked_cant_remove">Your list is locked until %1$s.</string>
+
+    <string name="lock_title">Commitment lock</string>
+    <string name="lock_none">Lock your list for a few days. Nobody, not even you, can remove apps or turn PreBlock off until it ends.</string>
+    <string name="lock_active">🔒 Locked until %1$s. Nothing can be removed and PreBlock can\'t be turned off until then.</string>
+    <string name="lock_button">Lock my list</string>
+    <string name="lock_pick">Lock for how long?</string>
+    <string name="lock_confirm_title">Are you sure?</string>
+    <string name="lock_confirm_body">For %1$s you won\'t be able to remove apps, turn off protection or uninstall PreBlock. This can\'t be undone.</string>
+
+    <string name="pin_title">PIN</string>
+    <string name="pin_off">Set a PIN so nobody can remove apps or uninstall PreBlock without it. Handy if a friend or parent keeps the PIN.</string>
+    <string name="pin_on">A PIN is set. You need it to remove apps or pause protection.</string>
+    <string name="pin_set">Set PIN</string>
+    <string name="pin_change">Change PIN</string>
+    <string name="pin_enter">Enter your PIN</string>
+    <string name="pin_new">Choose a new PIN</string>
+    <string name="pin_wrong">Wrong PIN.</string>
+    <string name="pin_short">The PIN needs at least 4 digits.</string>
+    <string name="pin_saved">PIN saved.</string>
+    <string name="pause_protection">Pause protection for 5 minutes (to uninstall)</string>
+    <string name="pause_done">Protection is paused for 5 minutes. You can turn off or uninstall PreBlock now.</string>
+
+    <string name="blocked_title_app">%1$s is blocked</string>
+    <string name="blocked_title_install">Installing %1$s is blocked</string>
+    <string name="blocked_title_site">%1$s is blocked</string>
+    <string name="blocked_title_protect">%1$s is protected</string>
+    <string name="blocked_sub">You chose to block this. Stay strong 💪</string>
+    <string name="blocked_sub_protect">PreBlock\'s settings are locked. To turn it off, open PreBlock and pause protection with your PIN.</string>
+
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="service_description">PreBlock blocks the apps you chose: it stops them from opening, from being installed from the Play Store, and their websites from opening. Nothing is collected or shared.</string>
+
+    <plurals name="clean_days">
+        <item quantity="one">Blocked for %d day</item>
+        <item quantity="other">Blocked for %d days</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+</resources>

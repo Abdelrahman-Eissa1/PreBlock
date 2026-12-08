@@ -1,0 +1,124 @@
+package com.preblock.app
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.security.MessageDigest
+import java.util.UUID
+
+/** One app (and optionally its websites) that the user blocked. */
+data class BlockTarget(
+    val id: String,
+    val name: String,            // shown to the user, and matched against Play Store titles
+    val packages: Set<String>,   // package names of the real app, if known
+    val domains: Set<String>,    // websites to block in the browser, if known
+    val addedAt: Long
+)
+
+/** Everything is saved only on the phone, in SharedPreferences. */
+object Store {
+    private const val PREFS = "preblock"
+    private const val K_TARGETS = "targets"
+    private const val K_PIN = "pin_hash"
+    private const val K_SALT = "pin_salt"
+    private const val K_LOCK = "lock_until"
+    private const val K_PAUSE = "pause_until"
+
+    @Volatile
+    private var cache: List<BlockTarget>? = null
+
+    private fun prefs(ctx: Context) =
+        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    // ---------- Blocked apps ----------
+
+    fun targets(ctx: Context): List<BlockTarget> {
+        cache?.let { return it }
+        val list = try {
+            parse(prefs(ctx).getString(K_TARGETS, "[]") ?: "[]")
+        } catch (e: Exception) {
+            emptyList()
+        }
+        cache = list
+        return list
+    }
+
+    fun add(ctx: Context, target: BlockTarget) = save(ctx, targets(ctx) + target)
+
+    fun remove(ctx: Context, id: String) = save(ctx, targets(ctx).filterNot { it.id == id })
+
+    private fun save(ctx: Context, list: List<BlockTarget>) {
+        cache = list
+        prefs(ctx).edit().putString(K_TARGETS, toJson(list)).apply()
+    }
+
+    private fun parse(json: String): List<BlockTarget> {
+        val arr = JSONArray(json)
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            BlockTarget(
+                id = o.getString("id"),
+                name = o.getString("name"),
+                packages = o.getJSONArray("packages").strings(),
+                domains = o.getJSONArray("domains").strings(),
+                addedAt = o.getLong("addedAt")
+            )
+        }
+    }
+
+    private fun JSONArray.strings(): Set<String> = (0 until length()).map { getString(it) }.toSet()
+
+    private fun toJson(list: List<BlockTarget>): String {
+        val arr = JSONArray()
+        for (t in list) {
+            val o = JSONObject()
+            o.put("id", t.id)
+            o.put("name", t.name)
+            o.put("packages", JSONArray(t.packages.toList()))
+            o.put("domains", JSONArray(t.domains.toList()))
+            o.put("addedAt", t.addedAt)
+            arr.put(o)
+        }
+        return arr.toString()
+    }
+
+    // ---------- PIN ----------
+
+    fun hasPin(ctx: Context) = prefs(ctx).contains(K_PIN)
+
+    fun setPin(ctx: Context, pin: String) {
+        val salt = UUID.randomUUID().toString()
+        prefs(ctx).edit().putString(K_SALT, salt).putString(K_PIN, hash(salt, pin)).apply()
+    }
+
+    fun checkPin(ctx: Context, pin: String): Boolean {
+        val p = prefs(ctx)
+        val salt = p.getString(K_SALT, null) ?: return false
+        return p.getString(K_PIN, null) == hash(salt, pin)
+    }
+
+    private fun hash(salt: String, pin: String): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest((salt + pin).toByteArray())
+            .joinToString("") { "%02x".format(it) }
+
+    // ---------- Commitment lock ----------
+
+    fun lockUntil(ctx: Context) = prefs(ctx).getLong(K_LOCK, 0L)
+
+    fun setLockUntil(ctx: Context, time: Long) = prefs(ctx).edit().putLong(K_LOCK, time).apply()
+
+    fun isLocked(ctx: Context) = System.currentTimeMillis() < lockUntil(ctx)
+
+    // ---------- Protecting PreBlock itself ----------
+
+    fun pauseProtection(ctx: Context, millis: Long) =
+        prefs(ctx).edit().putLong(K_PAUSE, System.currentTimeMillis() + millis).apply()
+
+    /** True when PreBlock's own settings pages (uninstall, turn off) should be blocked. */
+    fun selfProtectionOn(ctx: Context): Boolean {
+        if (isLocked(ctx)) return true
+        if (!hasPin(ctx)) return false
+        return System.currentTimeMillis() > prefs(ctx).getLong(K_PAUSE, 0L)
+    }
+}

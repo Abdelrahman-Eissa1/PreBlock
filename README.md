@@ -1,0 +1,81 @@
+<p align="center">
+  <img src="docs/brand/logo-on-white.png" alt="PreBlock" width="420">
+</p>
+
+<p align="center"><b>Block distracting apps before they can even be installed.</b></p>
+
+<p align="center">
+  Android · Kotlin · Accessibility Service · English &amp; Arabic · No internet permission
+</p>
+
+---
+
+## About
+
+PreBlock is an Android app for digital self-control. The user picks the apps they want to stay away from, and PreBlock blocks them at every step: in the Google Play Store before they can be installed, when they are opened, and on their websites in the browser.
+
+Most app blockers either lock the whole Play Store, only work for parents managing a child's device, or act only after an app is already installed. PreBlock blocks specific apps before installation, on the user's own phone, with no account.
+
+**Status:** in development, preparing for release on Google Play.
+
+## Features
+
+- **Block before install**: detects a blocked app's page or search in the Play Store and sends the user back.
+- **Block on open**: shows a full-screen "blocked" page when a blocked app is opened.
+- **Block on the web**: detects a blocked app's website in common browsers.
+- **Flexible block list**: pick from popular apps in one tap, from the apps on the phone, or add any app by name.
+- **Commitment lock**: lock the block list for 1 to 30 days. Until it ends, nothing can be removed and the app can't be turned off or uninstalled.
+- **PIN**: required to remove apps or pause protection, so a friend or family member can hold it.
+- **Self-protection**: blocks the app's own settings and uninstall pages while the lock or PIN is on.
+- **Progress counter**: shows how many days each app has been blocked.
+- **Bilingual**: full English and Arabic (right-to-left) interface.
+- **Privacy-first**: no internet permission, no account, no analytics; all settings stay on the device.
+
+## How it works
+
+PreBlock runs an Android `AccessibilityService`, the only API that lets a regular app know which app or page is on screen. The user turns it on after a clear in-app disclosure, as Google Play policy requires.
+
+| File | Role |
+| --- | --- |
+| `BlockerService.kt` | Listens to window events. Decides whether the screen shows a blocked app, a blocked Play Store page, a blocked website, or PreBlock's own settings, and blocks it (Back or Home). |
+| `Match.kt` | Reads the on-screen view tree, matches app names (e.g. "Name" also matches "Name - subtitle") and website domains, including subdomains. |
+| `Store.kt` | Saves the block list, the salted SHA-256 PIN hash and the lock end date in `SharedPreferences`, on the device only. |
+| `MainActivity.kt` | Main screen: protection status, block list, add-app dialogs, commitment lock and PIN. |
+| `BlockedActivity.kt` | Full-screen "blocked" page with the days-blocked counter. |
+| `Presets.kt` | Popular apps with their package names and websites. |
+
+Design decisions:
+
+- **Back instead of Home in the Play Store and browsers**: those apps reopen on their last page, so going Home would trap the user on the block. Pressing Back steps out cleanly.
+- **Install-button check**: a Play Store page is blocked only when it shows the blocked app together with an Install button (in 20 languages) or when the app's name is typed into search, so the store's home page stays usable.
+- **No internet permission**: makes the privacy promise verifiable and keeps the Google Play Data Safety answers simple.
+
+## Tech stack
+
+- Kotlin, Android SDK (min API 26, target API 36)
+- AccessibilityService API
+- AndroidX AppCompat
+- Gradle (Kotlin DSL)
+- Android resources for localization (`values/`, `values-ar/`) and plurals
+
+## Build and run
+
+1. Open the project in [Android Studio](https://developer.android.com/studio).
+2. Turn on USB debugging on an Android phone and press **Run**.
+3. In PreBlock, tap **Turn on protection** and turn PreBlock on in Accessibility settings.
+
+## Brand and launch materials
+
+- [`docs/brand/`](docs/brand): logo, app icon and Play Store feature graphic. The mark is a "p" whose round part is a no-entry sign and whose stem is a download arrow.
+- [`docs/privacy-policy.html`](docs/privacy-policy.html): privacy policy in English and Arabic.
+
+<p align="center">
+  <img src="docs/brand/feature-graphic-1024x500.png" alt="PreBlock feature graphic" width="600">
+</p>
+
+## Roadmap
+
+- [ ] Closed testing and release on Google Play
+- [ ] Scheduled blocking (for example, weekdays 9:00 to 17:00)
+- [ ] PreBlock Pro subscription
+- [ ] Usage statistics
