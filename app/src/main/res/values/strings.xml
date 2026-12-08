@@ -174,4 +174,11 @@
         <item>Progress, not perfection.</item>
         <item>Every urge you skip makes the next one easier.</item>
     </string-array>
+
+    <!-- Locks -->
+    <string name="lock_done_title">Lock finished</string>
+    <string name="lock_done_body">Your lock ended on %1$s. These apps are still blocked, and you can remove them again if you want.</string>
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="remove_body">It will stop being blocked in the Play Store, as an app and on the web.</string>
+    <string name="keep_blocked">Keep it blocked</string>
 </resources>

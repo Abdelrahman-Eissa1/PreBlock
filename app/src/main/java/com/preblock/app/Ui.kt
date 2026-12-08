@@ -22,16 +22,17 @@ import kotlin.math.sin
 
 /** PreBlock's colours. */
 object Palette {
-    val BG = 0xFFFFF5EF.toInt()        // warm off-white page
-    val INK = 0xFF1E1431.toInt()       // main text
-    val MUTED = 0xFF6F6584.toInt()     // secondary text
-    val SOFT = 0xFFF4EEF0.toInt()      // light grey-pink fills
-    val RED = 0xFFE11D48.toInt()
+    val BG = 0xFFFFF1F3.toInt()        // soft pink page
+    val INK = 0xFF2A0F18.toInt()       // main text
+    val MUTED = 0xFF7A5C66.toInt()     // secondary text
+    val SOFT = 0xFFF6E9EC.toInt()      // light fills
+    val RED = 0xFFE11D48.toInt()       // brand red (same as the launch screen)
+    val ROSE = 0xFFF43F5E.toInt()      // lighter red
+    val CRIMSON = 0xFFBE123C.toInt()   // deeper red
+    val WINE = 0xFF881337.toInt()      // darkest red
+    val BLUSH = 0xFFFFE4E8.toInt()     // very light red fill
     val ORANGE = 0xFFFF7A3D.toInt()
     val AMBER = 0xFFFFB938.toInt()
-    val PURPLE = 0xFF5B21B6.toInt()
-    val VIOLET = 0xFF9333EA.toInt()
-    val NIGHT = 0xFF1E1B4B.toInt()
     val GREEN = 0xFF22C55E.toInt()
     val AVATARS = listOf(
         0xFFE11D48, 0xFF7C3AED, 0xFF0EA5E9, 0xFFF97316, 0xFF10B981, 0xFFEC4899, 0xFF6366F1
@@ -77,7 +78,7 @@ fun Context.pillButton(text: String, filled: Boolean, onClick: () -> Unit): Text
         setPadding(dp(20), dp(14), dp(20), dp(14))
         if (filled) {
             setTextColor(Color.WHITE)
-            background = ripple(gradient(dpf(28f), Palette.RED, Palette.ORANGE))
+            background = ripple(gradient(dpf(28f), Palette.ROSE, Palette.CRIMSON))
             elevation = dpf(3f)
         } else {
             setTextColor(Palette.RED)
@@ -128,6 +129,39 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
         close()
     }
 
+    private val ringBox = android.graphics.RectF(42f, 26f, 74f, 58f)
+
+    /** -1 when idle; 0..1 while the "block" story plays after a tap. */
+    private var story = -1f
+    private val storyAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = 1150
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+            story = it.animatedValue as Float
+            invalidate()
+        }
+        addListener(object : android.animation.AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                story = -1f
+                invalidate()
+            }
+        })
+    }
+
+    /**
+     * Plays the logo's story: the download arrow drops as if something is being installed,
+     * the circle draws itself around it, and the slash strikes through to block it.
+     * [onBlocked] runs at the moment the slash lands.
+     */
+    fun playStory(onBlocked: () -> Unit) {
+        if (storyAnim.isRunning) return
+        storyAnim.start()
+        postDelayed({ onBlocked() }, (storyAnim.duration * 0.86f).toLong())
+    }
+
+    private fun seg(p: Float, from: Float, to: Float) = ((p - from) / (to - from)).coerceIn(0f, 1f)
+    private fun easeOut(x: Float) = 1f - (1f - x) * (1f - x) * (1f - x)
+
     private var t = 0f
     private val anim = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 6000
@@ -146,6 +180,7 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
 
     override fun onDetachedFromWindow() {
         anim.cancel()
+        storyAnim.cancel()
         super.onDetachedFromWindow()
     }
 
@@ -179,12 +214,31 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
         canvas.translate(cx, cy)
         canvas.scale(s * 0.72f, s * 0.72f)
         canvas.translate(-54.25f, -53.25f)
+
+        val p = story
+        // 1. The download arrow pushes down (as if installing) and springs back
+        val drop = if (p >= 0f) (sin(seg(p, 0f, 0.42f) * PI) * 8.0).toFloat() else 0f
+        canvas.save()
+        canvas.translate(0f, drop)
         canvas.drawRect(38.5f, 22.5f, 45.5f, 72f, fill)
         canvas.drawPath(arrow, fill)
+        canvas.restore()
+
+        // 2. The circle draws itself around it
         stroke.strokeWidth = 7f
-        canvas.drawCircle(58f, 42f, 16f, stroke)
+        if (p >= 0f) {
+            val sweep = 360f * easeOut(seg(p, 0.12f, 0.62f))
+            if (sweep > 0f) canvas.drawArc(ringBox, -90f, sweep, false, stroke)
+        } else {
+            canvas.drawCircle(58f, 42f, 16f, stroke)
+        }
+
+        // 3. The slash strikes through: blocked
         stroke.strokeWidth = 5.5f
-        canvas.drawLine(46.96f, 53.04f, 69.04f, 30.96f, stroke)
+        val k = if (p >= 0f) easeOut(seg(p, 0.6f, 0.86f)) else 1f
+        if (k > 0f) {
+            canvas.drawLine(46.96f, 53.04f, 46.96f + 22.08f * k, 53.04f - 22.08f * k, stroke)
+        }
         canvas.restore()
     }
 }

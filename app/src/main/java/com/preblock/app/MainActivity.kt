@@ -22,10 +22,6 @@ import android.view.HapticFeedbackConstants
 import android.view.Window
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.random.Random
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -117,9 +113,25 @@ class MainActivity : AppCompatActivity() {
         body.addView(statsRow(targets), top(-34))
         body.translationZ = dpf(1f)
         body.addView(tipCard(), top(18))
-        body.addView(sectionTitle(getString(R.string.blocked_apps)), top(26))
+        // Apps that were under a lock that just finished get their own list
+        val lockEnd = Store.lockUntil(this)
+        val (justUnlocked, others) =
+            if (Store.lockEndedRecently(this)) targets.partition { it.addedAt < lockEnd }
+            else Pair(emptyList(), targets)
+        if (justUnlocked.isNotEmpty()) {
+            body.addView(sectionTitle(getString(R.string.lock_done_title)), top(26))
+            body.addView(TextView(this).apply {
+                text = getString(R.string.lock_done_body, formatTime(lockEnd))
+                textSize = 14.5f
+                setTextColor(Palette.MUTED)
+            }, top(4))
+            for (t in justUnlocked) body.addView(appRow(t, false), top(10))
+        }
+        if (others.isNotEmpty() || justUnlocked.isEmpty()) {
+            body.addView(sectionTitle(getString(R.string.blocked_apps)), top(26))
+        }
         if (targets.isEmpty()) body.addView(emptyCard(), top(10))
-        for (t in targets) body.addView(appRow(t, locked), top(10))
+        for (t in others) body.addView(appRow(t, locked), top(10))
         body.addView(chipsRow(), top(14))
         body.addView(lockCard(locked), top(26))
         body.addView(pinCard(locked), top(14))
@@ -158,7 +170,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_HORIZONTAL
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Palette.RED, Palette.ORANGE, Palette.AMBER)
+                intArrayOf(Palette.ROSE, Palette.RED, Palette.CRIMSON)
             ).apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r) }
             setPadding(dp(24), dp(24) + topInset, dp(24), dp(60))
             clipChildren = false
@@ -232,15 +244,15 @@ class MainActivity : AppCompatActivity() {
         val best = targets.maxOfOrNull { daysSince(it.addedAt) } ?: 0
         val items = listOf(
             Triple(Store.blockCount(this), R.string.stat_stopped, Palette.RED),
-            Triple(targets.size, R.string.stat_apps, Palette.VIOLET),
-            Triple(best, R.string.stat_streak, Palette.ORANGE)
+            Triple(targets.size, R.string.stat_apps, Palette.CRIMSON),
+            Triple(best, R.string.stat_streak, Palette.WINE)
         )
         items.forEachIndexed { i, (value, label, color) ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setPadding(dp(6), dp(16), dp(6), dp(14))
-                background = ripple(roundRect(Color.WHITE, dpf(22f)), 0x1A5B21B6)
+                background = ripple(roundRect(Color.WHITE, dpf(22f)), 0x1AE11D48)
                 elevation = dpf(6f)
                 isClickable = true
                 setOnClickListener {
@@ -289,7 +301,7 @@ class MainActivity : AppCompatActivity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(18), dp(20), dp(16))
-            background = gradient(dpf(24f), Palette.PURPLE, Palette.VIOLET)
+            background = gradient(dpf(24f), Palette.CRIMSON, Palette.WINE)
             elevation = dpf(4f)
         }
         card.addView(TextView(this).apply {
@@ -422,15 +434,17 @@ class MainActivity : AppCompatActivity() {
             else resources.getQuantityString(R.plurals.days_strong, days, days)
             textSize = 13.5f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Palette.ORANGE)
+            setTextColor(Palette.RED)
         })
         row.addView(col, LinearLayout.LayoutParams(0, wrap, 1f))
 
+        // Locked: red closed lock. Not locked: grey open lock (tap to remove).
         row.addView(ImageView(this).apply {
-            setImageResource(if (locked) R.drawable.ic_lock else R.drawable.ic_close)
+            setImageResource(if (locked) R.drawable.ic_lock else R.drawable.ic_lock_open)
+            setColorFilter(if (locked) Palette.RED else Palette.MUTED)
             scaleType = ImageView.ScaleType.CENTER
             contentDescription = getString(if (locked) R.string.locked_short else R.string.remove)
-            background = ripple(circle(Palette.SOFT), 0x22000000)
+            background = ripple(circle(if (locked) Palette.BLUSH else Palette.SOFT), 0x22000000)
             isClickable = true
             setOnClickListener {
                 bounce(this)
@@ -474,7 +488,7 @@ class MainActivity : AppCompatActivity() {
             elevation = dpf(3f)
         }
         if (locked) {
-            card.background = gradient(dpf(24f), Palette.NIGHT, Palette.PURPLE)
+            card.background = gradient(dpf(24f), Palette.WINE, 0xFF4C0519.toInt())
             card.addView(TextView(this).apply {
                 text = getString(R.string.lock_card_title)
                 textSize = 18f
@@ -500,7 +514,7 @@ class MainActivity : AppCompatActivity() {
                 setTextColor(0xCCFFFFFF.toInt())
             })
             val track = FrameLayout(this).apply { background = roundRect(0x33FFFFFF, dpf(6f)) }
-            val fill = View(this).apply { background = gradient(dpf(6f), Palette.AMBER, Palette.ORANGE) }
+            val fill = View(this).apply { background = gradient(dpf(6f), Palette.ROSE, Color.WHITE) }
             track.addView(fill, FrameLayout.LayoutParams(0, FrameLayout.LayoutParams.MATCH_PARENT))
             card.addView(track, LinearLayout.LayoutParams(match, dp(12)).apply { topMargin = dp(16) })
             val frac = ((now - start).toFloat() / (until - start).toFloat()).coerceIn(0.03f, 1f)
@@ -584,39 +598,21 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------- Logo surprise ----------------
 
-    /** Tapping the logo: it spins, confetti bursts out, and a motivational line replaces the tagline. */
-    private fun celebrate(mark: View, line: TextView) {
+    /**
+     * Tapping the logo: it presses in like a button, plays its "block" story (arrow drops, circle
+     * draws, slash strikes), sends a shockwave out when the slash lands, and shows a motivational line.
+     */
+    private fun celebrate(mark: MarkView, line: TextView) {
         mark.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-        mark.animate().rotationBy(360f).setDuration(750).setInterpolator(OvershootInterpolator(1.4f)).start()
-
-        val content = findViewById<FrameLayout>(android.R.id.content)
-        val markPos = IntArray(2)
-        val contentPos = IntArray(2)
-        mark.getLocationInWindow(markPos)
-        content.getLocationInWindow(contentPos)
-        val cx = markPos[0] - contentPos[0] + mark.width / 2f
-        val cy = markPos[1] - contentPos[1] + mark.height / 2f
-        val colors = listOf(Palette.RED, Palette.ORANGE, Palette.AMBER, Palette.VIOLET, Color.WHITE, Palette.GREEN)
-        repeat(28) {
-            val size = dp(Random.nextInt(7, 14))
-            val round = Random.nextBoolean()
-            val bit = View(this).apply {
-                background = if (round) circle(colors.random()) else roundRect(colors.random(), dpf(2f))
-            }
-            content.addView(bit, FrameLayout.LayoutParams(size, if (round) size else size * 2))
-            bit.x = cx - size / 2f
-            bit.y = cy - size / 2f
-            val angle = Random.nextDouble(0.0, 2 * PI)
-            val dist = dpf(Random.nextInt(120, 240).toFloat())
-            bit.animate()
-                .translationXBy((cos(angle) * dist).toFloat())
-                .translationYBy((sin(angle) * dist).toFloat())
-                .rotationBy(Random.nextInt(-200, 200).toFloat())
-                .alpha(0f)
-                .setDuration(Random.nextLong(800, 1300))
-                .setInterpolator(DecelerateInterpolator())
-                .withEndAction { content.removeView(bit) }
-                .start()
+        mark.animate().scaleX(0.86f).scaleY(0.86f).setDuration(110)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                mark.animate().scaleX(1f).scaleY(1f).setDuration(520)
+                    .setInterpolator(OvershootInterpolator(3f)).start()
+            }.start()
+        mark.playStory {
+            mark.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            shockwave(mark)
         }
 
         val quotes = resources.getStringArray(R.array.logo_quotes)
@@ -627,6 +623,38 @@ class MainActivity : AppCompatActivity() {
         line.removeCallbacks(restoreTagline)
         restoreTaglineView = line
         line.postDelayed(restoreTagline, 4000)
+    }
+
+    /** Three white rings that grow out of the logo and fade, like a force field switching on. */
+    private fun shockwave(mark: View) {
+        val content = findViewById<FrameLayout>(android.R.id.content)
+        val markPos = IntArray(2)
+        val contentPos = IntArray(2)
+        mark.getLocationInWindow(markPos)
+        content.getLocationInWindow(contentPos)
+        val size = mark.width
+        val left = (markPos[0] - contentPos[0]).toFloat()
+        val topY = (markPos[1] - contentPos[1]).toFloat()
+        repeat(3) { i ->
+            val ring = View(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setStroke(dp(2), Color.WHITE)
+                }
+                alpha = 0f
+                x = left
+                y = topY
+            }
+            content.addView(ring, FrameLayout.LayoutParams(size, size))
+            ring.animate()
+                .setStartDelay(110L * i)
+                .withStartAction { ring.alpha = 0.85f }
+                .scaleX(3.4f).scaleY(3.4f).alpha(0f)
+                .setDuration(850)
+                .setInterpolator(DecelerateInterpolator(1.6f))
+                .withEndAction { content.removeView(ring) }
+                .start()
+        }
     }
 
     private var restoreTaglineView: TextView? = null
@@ -859,7 +887,7 @@ class MainActivity : AppCompatActivity() {
                 addRow(list, sheetRow(
                     name.take(1).uppercase(), avatarColor(name), name,
                     resources.getQuantityString(R.plurals.times, count, count),
-                    extra = bar(count.toFloat() / most, Palette.RED, Palette.ORANGE)
+                    extra = bar(count.toFloat() / most, Palette.ROSE, Palette.CRIMSON)
                 ))
             }
             smallTitle(list, getString(R.string.sheet_recent))
@@ -938,7 +966,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     val toGo = next.first - days
                     sub = resources.getQuantityString(R.plurals.next_badge, toGo, next.first, toGo)
-                    extra = bar((days - prev).toFloat() / (next.first - prev), Palette.AMBER, Palette.ORANGE)
+                    extra = bar((days - prev).toFloat() / (next.first - prev), Palette.ROSE, Palette.CRIMSON)
                 }
                 val earned = MILESTONES.count { days >= it.first }
                 addRow(list, sheetRow(
@@ -1032,10 +1060,17 @@ class MainActivity : AppCompatActivity() {
             toast(getString(R.string.locked_cant_remove, formatTime(Store.lockUntil(this))))
             return
         }
-        withPin {
-            Store.remove(this, t.id)
-            render()
-        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.remove_title, t.name))
+            .setMessage(R.string.remove_body)
+            .setPositiveButton(R.string.remove) { _, _ ->
+                withPin {
+                    Store.remove(this, t.id)
+                    render()
+                }
+            }
+            .setNegativeButton(R.string.keep_blocked, null)
+            .show()
     }
 
     // ---------------- Commitment lock ----------------

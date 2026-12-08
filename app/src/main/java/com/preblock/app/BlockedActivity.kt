@@ -35,7 +35,7 @@ class BlockedActivity : AppCompatActivity() {
             setPadding(dp(28), dp(32), dp(28), dp(32))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Palette.PURPLE, Palette.RED, Palette.ORANGE)
+                intArrayOf(Palette.ROSE, Palette.RED, Palette.WINE)
             )
         }
 

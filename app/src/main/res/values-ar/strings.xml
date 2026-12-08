@@ -201,4 +201,11 @@
         <item>تقدّم، مش كمال.</item>
         <item>كل رغبة بتقاومها بتسهّل اللي بعدها.</item>
     </string-array>
+
+    <!-- Locks -->
+    <string name="lock_done_title">القفل خلص</string>
+    <string name="lock_done_body">القفل خلص يوم %1$s. التطبيقات دي لسه محجوبة، وتقدر تشيلها دلوقتي لو عايز.</string>
+    <string name="remove_title">تشيل %1$s؟</string>
+    <string name="remove_body">مش هيبقى محجوب تاني في Play Store ولا كتطبيق ولا على الويب.</string>
+    <string name="keep_blocked">خليه محجوب</string>
 </resources>

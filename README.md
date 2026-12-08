@@ -29,11 +29,12 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Self-protection**: blocks the app's own settings and uninstall pages while the lock or PIN is on.
 - **Progress and stats**: animated counters for attempts stopped, apps blocked and best streak, plus a "days strong" streak on every app.
 - **Tappable stats**: each stat card opens a bottom sheet you can swipe down to close: blocked apps with streaks, attempts stopped per app with a recent history, and streak medals (1 to 100 days) with progress to the next one.
-- **Logo surprise**: tap the logo and it spins, bursts colourful confetti and shows a motivational line.
+- **Logo story**: tap the logo and it presses in, the download arrow drops, the circle draws itself around it, the slash strikes through, and a shockwave pulses out, then a motivational line appears.
+- **Lock states**: a red closed lock while the commitment lock runs, a grey open lock otherwise; when a lock ends, its apps move to a "Lock finished" list.
 - **Daily habit tips**: 20 practical tips on doom scrolling, phone habits and focus, one per day in an animated card, and a random one on the blocked screen.
 - **Silent blocking in the Play Store**: a plain cover in the store's own colour hides the blocked app instantly, with no message.
 - **Motivational blocked screen**: opening a blocked app shows an animated, upbeat page with a streak and a tip instead of the app.
-- **Lively design**: gradient header with an animated logo (turning ring, breathing glow), colourful cards, bouncing buttons and staggered entrance animations, all drawn in code with no extra libraries.
+- **Lively design**: red gradient header matching the launch screen with an animated logo (turning ring, breathing glow), colourful cards, bouncing buttons and staggered entrance animations, all drawn in code with no extra libraries.
 - **Bilingual**: full English and Arabic (right-to-left) interface.
 - **Privacy-first**: no internet permission, no account, no analytics; all settings stay on the device.
 

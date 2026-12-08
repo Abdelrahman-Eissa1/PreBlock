@@ -119,6 +119,13 @@ object Store {
 
     fun isLocked(ctx: Context) = System.currentTimeMillis() < lockUntil(ctx)
 
+    /** True for 7 days after a commitment lock ends (until a new lock starts). */
+    fun lockEndedRecently(ctx: Context): Boolean {
+        val until = lockUntil(ctx)
+        val now = System.currentTimeMillis()
+        return until > 0 && now >= until && now - until < 7L * 24 * 60 * 60 * 1000
+    }
+
     // ---------- Stats ----------
 
     /** How many times PreBlock stopped a blocked app, page or website. */
