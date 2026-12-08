@@ -188,3 +188,99 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
         canvas.restore()
     }
 }
+
+/**
+ * The panel of a bottom sheet. It follows your finger when you drag it down and closes when you
+ * let go far enough (or flick it). Dragging only starts when the list inside is scrolled to the top,
+ * so scrolling the list still works.
+ */
+class SwipeDownLayout(context: Context, private val onDismiss: () -> Unit) : android.widget.LinearLayout(context) {
+
+    /** The scrolling list inside, so a drag that scrolls it isn't taken as a swipe-down. */
+    var scrollChild: View? = null
+
+    /** Called while dragging with 0 (open) to 1 (closed), to fade the dark background. */
+    var onDrag: ((Float) -> Unit)? = null
+
+    private val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
+    private var dragging = false
+    private var tracker: android.view.VelocityTracker? = null
+
+    private fun track(ev: android.view.MotionEvent) {
+        // Track screen coordinates: the panel itself moves while dragging
+        val e = android.view.MotionEvent.obtain(ev)
+        e.setLocation(ev.rawX, ev.rawY)
+        tracker?.addMovement(e)
+        e.recycle()
+    }
+
+    override fun onInterceptTouchEvent(ev: android.view.MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                downX = ev.rawX
+                downY = ev.rawY
+                dragging = false
+                tracker?.recycle()
+                tracker = android.view.VelocityTracker.obtain()
+                track(ev)
+            }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                track(ev)
+                val dy = ev.rawY - downY
+                val dx = ev.rawX - downX
+                val listAtTop = scrollChild?.canScrollVertically(-1) != true
+                if (dy > slop && dy > kotlin.math.abs(dx) && listAtTop) {
+                    dragging = true
+                    downY = ev.rawY
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    override fun onTouchEvent(ev: android.view.MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                if (tracker == null) tracker = android.view.VelocityTracker.obtain()
+                downY = ev.rawY
+                track(ev)
+                return true
+            }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                track(ev)
+                val dy = (ev.rawY - downY).coerceAtLeast(0f)
+                if (!dragging && dy > slop) dragging = true
+                if (dragging) {
+                    translationY = dy
+                    onDrag?.invoke((dy / height.coerceAtLeast(1)).coerceIn(0f, 1f))
+                }
+                return true
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                track(ev)
+                tracker?.computeCurrentVelocity(1000)
+                val vy = tracker?.yVelocity ?: 0f
+                tracker?.recycle()
+                tracker = null
+                val flick = vy > 1200 * resources.displayMetrics.density
+                if (dragging && (translationY > height * 0.25f || flick)) {
+                    animate().translationY(height.toFloat()).setDuration(180)
+                        .setUpdateListener { onDrag?.invoke(translationY / height.coerceAtLeast(1)) }
+                        .withEndAction { onDismiss() }
+                        .start()
+                } else {
+                    animate().translationY(0f).setDuration(220)
+                        .setInterpolator(android.view.animation.DecelerateInterpolator())
+                        .setUpdateListener { onDrag?.invoke(translationY / height.coerceAtLeast(1)) }
+                        .start()
+                }
+                dragging = false
+                return true
+            }
+        }
+        return super.onTouchEvent(ev)
+    }
+}

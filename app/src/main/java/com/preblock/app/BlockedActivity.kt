@@ -78,7 +78,7 @@ class BlockedActivity : AppCompatActivity() {
                 background = roundRect(0x26FFFFFF, dpf(22f))
             }
             card.addView(TextView(this).apply {
-                text = "${tip.emoji}  ${tip.title}"
+                text = tip.title
                 textSize = 16.5f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)

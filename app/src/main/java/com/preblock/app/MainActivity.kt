@@ -20,6 +20,7 @@ import android.graphics.drawable.ColorDrawable
 import android.text.format.DateUtils
 import android.view.HapticFeedbackConstants
 import android.view.Window
+import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import kotlin.math.PI
 import kotlin.math.cos
@@ -28,6 +29,7 @@ import kotlin.random.Random
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -301,11 +303,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(10), 0, dp(12))
         }
-        val emoji = TextView(this).apply { textSize = 40f }
-        val texts = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), 0, 0, 0)
-        }
+        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val title = TextView(this).apply {
             textSize = 18f
             typeface = Typeface.DEFAULT_BOLD
@@ -319,13 +317,11 @@ class MainActivity : AppCompatActivity() {
         }
         texts.addView(title)
         texts.addView(tipBody)
-        content.addView(emoji)
         content.addView(texts, LinearLayout.LayoutParams(0, wrap, 1f))
         card.addView(content)
 
         fun show(i: Int) {
             val t = tips[i]
-            emoji.text = t.emoji
             title.text = t.title
             tipBody.text = t.body
         }
@@ -368,8 +364,8 @@ class MainActivity : AppCompatActivity() {
             background = roundRect(Color.WHITE, dpf(22f))
             elevation = dpf(2f)
         }
-        val emoji = TextView(this).apply { text = "🧘"; textSize = 46f }
-        card.addView(emoji)
+        val logo = MarkView(this, Palette.RED)
+        card.addView(logo, LinearLayout.LayoutParams(dp(76), dp(76)))
         card.addView(TextView(this).apply {
             text = getString(R.string.empty_title)
             textSize = 18f
@@ -383,7 +379,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Palette.MUTED)
             gravity = Gravity.CENTER
         })
-        loop(ObjectAnimator.ofFloat(emoji, View.TRANSLATION_Y, 0f, -dpf(8f)).apply {
+        loop(ObjectAnimator.ofFloat(logo, View.TRANSLATION_Y, 0f, -dpf(8f)).apply {
             duration = 1400
             repeatMode = ValueAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
@@ -430,11 +426,10 @@ class MainActivity : AppCompatActivity() {
         })
         row.addView(col, LinearLayout.LayoutParams(0, wrap, 1f))
 
-        row.addView(TextView(this).apply {
-            text = if (locked) "🔒" else "✕"
-            textSize = 16f
-            gravity = Gravity.CENTER
-            setTextColor(Palette.MUTED)
+        row.addView(ImageView(this).apply {
+            setImageResource(if (locked) R.drawable.ic_lock else R.drawable.ic_close)
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = getString(if (locked) R.string.locked_short else R.string.remove)
             background = ripple(circle(Palette.SOFT), 0x22000000)
             isClickable = true
             setOnClickListener {
@@ -601,15 +596,16 @@ class MainActivity : AppCompatActivity() {
         content.getLocationInWindow(contentPos)
         val cx = markPos[0] - contentPos[0] + mark.width / 2f
         val cy = markPos[1] - contentPos[1] + mark.height / 2f
-        val emojis = listOf("🎉", "✨", "💪", "🔥", "⭐", "🧠", "🏆", "🚀")
-        repeat(20) {
-            val bit = TextView(this).apply {
-                text = emojis.random()
-                textSize = Random.nextInt(18, 32).toFloat()
+        val colors = listOf(Palette.RED, Palette.ORANGE, Palette.AMBER, Palette.VIOLET, Color.WHITE, Palette.GREEN)
+        repeat(28) {
+            val size = dp(Random.nextInt(7, 14))
+            val round = Random.nextBoolean()
+            val bit = View(this).apply {
+                background = if (round) circle(colors.random()) else roundRect(colors.random(), dpf(2f))
             }
-            content.addView(bit, FrameLayout.LayoutParams(wrap, wrap))
-            bit.x = cx - dp(16)
-            bit.y = cy - dp(16)
+            content.addView(bit, FrameLayout.LayoutParams(size, if (round) size else size * 2))
+            bit.x = cx - size / 2f
+            bit.y = cy - size / 2f
             val angle = Random.nextDouble(0.0, 2 * PI)
             val dist = dpf(Random.nextInt(120, 240).toFloat())
             bit.animate()
@@ -646,11 +642,11 @@ class MainActivity : AppCompatActivity() {
     // ---------------- Pop-up sheets for the stat cards ----------------
 
     /** A bottom sheet that slides up: handle, emoji + title, subtitle, then rows filled by [fill]. */
-    private fun sheet(emoji: String, title: String, subtitle: String, fill: (LinearLayout) -> Unit) {
+    private fun sheet(title: String, subtitle: String, fill: (LinearLayout) -> Unit) {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val r = dpf(28f)
-        val panel = LinearLayout(this).apply {
+        val panel = SwipeDownLayout(this) { dialog.dismiss() }.apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(10), dp(20), dp(24))
             background = GradientDrawable().apply {
@@ -667,13 +663,11 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        head.addView(TextView(this).apply { text = emoji; textSize = 32f })
         head.addView(TextView(this).apply {
             text = title
             textSize = 22f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Palette.INK)
-            setPadding(dp(12), 0, 0, 0)
         })
         panel.addView(head)
         panel.addView(TextView(this).apply {
@@ -695,6 +689,7 @@ class MainActivity : AppCompatActivity() {
             clipToPadding = false
             addView(list)
         }
+        panel.scrollChild = scroll
         val maxHeight = (resources.displayMetrics.heightPixels * 0.55f).toInt()
         list.measure(
             View.MeasureSpec.makeMeasureSpec(resources.displayMetrics.widthPixels - dp(40), View.MeasureSpec.AT_MOST),
@@ -716,7 +711,10 @@ class MainActivity : AppCompatActivity() {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(match, wrap)
             setGravity(Gravity.BOTTOM)
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.55f)
         }
+        panel.onDrag = { p -> dialog.window?.setDimAmount(0.55f * (1f - p)) }
         dialog.show()
         panel.translationY = dpf(600f)
         panel.animate().translationY(0f).setDuration(340).setInterpolator(DecelerateInterpolator(1.6f)).start()
@@ -833,12 +831,12 @@ class MainActivity : AppCompatActivity() {
     private fun appsSheet() {
         val targets = Store.targets(this)
         val locked = Store.isLocked(this)
-        sheet("🛡️", getString(R.string.sheet_apps_title), getString(R.string.sheet_apps_sub)) { list ->
+        sheet(getString(R.string.sheet_apps_title), getString(R.string.sheet_apps_sub)) { list ->
             if (targets.isEmpty()) emptyNote(list, getString(R.string.empty_body))
             for (t in targets.sortedByDescending { daysSince(it.addedAt) }) {
                 addRow(list, sheetRow(
                     t.name.take(1).uppercase(), avatarColor(t.name), t.name,
-                    streakText(daysSince(t.addedAt)), if (locked) "🔒" else null
+                    streakText(daysSince(t.addedAt)), if (locked) getString(R.string.locked_short) else null
                 ))
             }
         }
@@ -849,7 +847,7 @@ class MainActivity : AppCompatActivity() {
         val log = Store.log(this)
         val total = Store.blockCount(this)
         val subtitle = resources.getQuantityString(R.plurals.attempts_total, total, total)
-        sheet("🚫", getString(R.string.sheet_attempts_title), subtitle) { list ->
+        sheet(getString(R.string.sheet_attempts_title), subtitle) { list ->
             if (log.isEmpty()) {
                 emptyNote(list, getString(R.string.attempts_empty))
                 return@sheet
@@ -866,16 +864,16 @@ class MainActivity : AppCompatActivity() {
             }
             smallTitle(list, getString(R.string.sheet_recent))
             for (e in log.take(20)) {
-                val (emoji, label) = when (e.kind) {
-                    BlockedActivity.REASON_INSTALL -> "🛒" to getString(R.string.kind_install)
-                    BlockedActivity.REASON_SITE -> "🌐" to getString(R.string.kind_site)
-                    BlockedActivity.REASON_PROTECT -> "🛡️" to getString(R.string.kind_protect)
-                    else -> "📱" to getString(R.string.kind_app)
+                val label = when (e.kind) {
+                    BlockedActivity.REASON_INSTALL -> getString(R.string.kind_install)
+                    BlockedActivity.REASON_SITE -> getString(R.string.kind_site)
+                    BlockedActivity.REASON_PROTECT -> getString(R.string.kind_protect)
+                    else -> getString(R.string.kind_app)
                 }
                 val time = DateUtils.getRelativeTimeSpanString(
                     e.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
                 ).toString()
-                addRow(list, sheetRow(emoji, Palette.SOFT, e.name, "$label · $time"))
+                addRow(list, sheetRow(e.name.take(1).uppercase(), avatarColor(e.name), e.name, "$label · $time"))
             }
         }
     }
@@ -884,7 +882,7 @@ class MainActivity : AppCompatActivity() {
     private fun streakSheet() {
         val targets = Store.targets(this).sortedByDescending { daysSince(it.addedAt) }
         val best = targets.maxOfOrNull { daysSince(it.addedAt) } ?: 0
-        sheet("🏆", getString(R.string.sheet_streak_title), getString(R.string.sheet_streak_sub)) { list ->
+        sheet(getString(R.string.sheet_streak_title), getString(R.string.sheet_streak_sub)) { list ->
             smallTitle(list, getString(R.string.badges_title))
             val badges = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -893,20 +891,32 @@ class MainActivity : AppCompatActivity() {
                 background = roundRect(Color.WHITE, dpf(18f))
                 elevation = dpf(1.5f)
             }
-            for ((days, emoji) in MILESTONES) {
+            for ((days, colors) in MILESTONES) {
+                val earned = best >= days
                 val cell = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    alpha = if (best >= days) 1f else 0.28f
                 }
-                cell.addView(TextView(this).apply { text = emoji; textSize = 24f; gravity = Gravity.CENTER })
                 cell.addView(TextView(this).apply {
                     text = days.toString()
-                    textSize = 12f
+                    textSize = 14f
                     typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Palette.MUTED)
                     gravity = Gravity.CENTER
-                })
+                    if (earned) {
+                        setTextColor(Color.WHITE)
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, colors).apply {
+                            shape = GradientDrawable.OVAL
+                        }
+                        elevation = dpf(3f)
+                    } else {
+                        setTextColor(Palette.MUTED)
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.OVAL
+                            setColor(Palette.SOFT)
+                            setStroke(dp(2), 0x1F000000)
+                        }
+                    }
+                }, LinearLayout.LayoutParams(dp(38), dp(38)))
                 badges.addView(cell, LinearLayout.LayoutParams(0, wrap, 1f))
             }
             addRow(list, badges)
@@ -927,23 +937,29 @@ class MainActivity : AppCompatActivity() {
                     extra = null
                 } else {
                     val toGo = next.first - days
-                    sub = resources.getQuantityString(R.plurals.next_badge, toGo, next.second, toGo)
+                    sub = resources.getQuantityString(R.plurals.next_badge, toGo, next.first, toGo)
                     extra = bar((days - prev).toFloat() / (next.first - prev), Palette.AMBER, Palette.ORANGE)
                 }
-                val earned = MILESTONES.filter { days >= it.first }.joinToString("") { it.second }
+                val earned = MILESTONES.count { days >= it.first }
                 addRow(list, sheetRow(
                     t.name.take(1).uppercase(), avatarColor(t.name),
                     "${t.name}  ·  ${streakText(days)}", sub,
-                    trailing = earned.ifEmpty { null }, extra = extra
+                    trailing = getString(R.string.badges_earned, earned, MILESTONES.size), extra = extra
                 ))
             }
         }
     }
 
     companion object {
-        /** Streak badges: days → emoji. */
+        /** Streak badges: days → medal gradient colours. */
         val MILESTONES = listOf(
-            1 to "🌱", 3 to "🔥", 7 to "🏅", 14 to "💪", 30 to "🏆", 60 to "💎", 100 to "👑"
+            1 to intArrayOf(0xFF34D399.toInt(), 0xFF059669.toInt()),
+            3 to intArrayOf(0xFFFFB938.toInt(), 0xFFFF7A3D.toInt()),
+            7 to intArrayOf(0xFFF59E0B.toInt(), 0xFFB45309.toInt()),
+            14 to intArrayOf(0xFFA78BFA.toInt(), 0xFF6D28D9.toInt()),
+            30 to intArrayOf(0xFFFDE68A.toInt(), 0xFFD97706.toInt()),
+            60 to intArrayOf(0xFF67E8F9.toInt(), 0xFF0891B2.toInt()),
+            100 to intArrayOf(0xFFFF7A3D.toInt(), 0xFFE11D48.toInt(), 0xFF5B21B6.toInt())
         )
     }
 
