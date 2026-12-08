@@ -17,4 +17,16 @@ object Presets {
         Preset("Likee", setOf("video.like"), setOf("likee.video")),
         Preset("Bigo Live", setOf("sg.bigo.live"), setOf("bigo.tv")),
     )
+
+    /**
+     * Extra names offered as suggestions when typing an app's name (text only, no logos).
+     * Single letters or very generic words are left out so they don't match other apps by mistake.
+     */
+    val moreNames = listOf(
+        "YouTube", "Threads", "Pinterest", "Tumblr", "Twitch", "Discord", "Telegram",
+        "BeReal", "Kwai", "Snack Video", "Tinder", "Bumble", "Netflix",
+        "Roblox", "Minecraft", "PUBG MOBILE", "Free Fire", "Candy Crush Saga",
+        "Clash of Clans", "Clash Royale", "Subway Surfers", "Call of Duty",
+        "Temu", "SHEIN", "AliExpress", "Amazon Shopping"
+    )
 }

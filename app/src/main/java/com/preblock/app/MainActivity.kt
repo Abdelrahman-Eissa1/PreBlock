@@ -22,6 +22,8 @@ import android.view.HapticFeedbackConstants
 import android.view.Window
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -1026,20 +1028,24 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun addInstalled() {
+    /** Apps on this phone that have an icon in the launcher (except PreBlock, Settings, Play Store, home). */
+    private fun launcherApps(): List<Pair<String, String>> {
         val pm = packageManager
         val home = pm.resolveActivity(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0
         )?.activityInfo?.packageName
         val skip = setOf(packageName, "com.android.settings", BlockerService.PLAY_STORE, home)
-        val apps = pm.queryIntentActivities(
+        return pm.queryIntentActivities(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
         )
             .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
             .filter { it.first !in skip }
             .distinctBy { it.first }
             .sortedBy { it.second.lowercase() }
+    }
 
+    private fun addInstalled() {
+        val apps = launcherApps()
         AlertDialog.Builder(this)
             .setTitle(R.string.add_installed)
             .setItems(apps.map { it.second }.toTypedArray()) { _, i ->
@@ -1051,20 +1057,40 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Type a name; suggestions appear as you type (from well-known apps and the apps on this
+     * phone), e.g. "tik" suggests TikTok. Names only: no logos, no link to those companies.
+     */
     private fun addByName() {
-        val input = EditText(this).apply {
+        val installed = launcherApps()
+        val suggestions = (Presets.all.map { it.name } + Presets.moreNames + installed.map { it.second })
+            .distinctBy { it.lowercase() }
+            .sortedBy { it.lowercase() }
+        val input = AutoCompleteTextView(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT
+            threshold = 1
+            setAdapter(ArrayAdapter(this@MainActivity, android.R.layout.simple_dropdown_item_1line, suggestions))
         }
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.add_by_name)
             .setMessage(R.string.add_by_name_help)
             .setView(padded(input))
             .setPositiveButton(R.string.add) { _, _ ->
                 val name = input.text.toString().trim()
-                if (name.length >= 2) add(name, emptySet(), emptySet())
+                if (name.length < 2) return@setPositiveButton
+                val preset = Presets.all.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                val app = installed.firstOrNull { it.second.equals(name, ignoreCase = true) }
+                when {
+                    preset != null -> add(preset.name, preset.packages, preset.domains)
+                    app != null -> add(app.second, setOf(app.first), emptySet())
+                    else -> add(name, emptySet(), emptySet())
+                }
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+        input.requestFocus()
     }
 
     private fun add(name: String, packages: Set<String>, domains: Set<String>) {

@@ -23,7 +23,7 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Block before install**: detects a blocked app's page or search in the Play Store and sends the user back.
 - **Block on open**: shows a full-screen "blocked" page when a blocked app is opened.
 - **Block on the web**: detects a blocked app's website in common browsers.
-- **Flexible block list**: pick from popular apps in one tap, from the apps on the phone, or add any app by name.
+- **Flexible block list**: pick from popular apps in one tap, from the apps on the phone, or type any app's name with live suggestions as you type.
 - **Commitment lock**: lock the block list for 1 to 30 days. Until it ends, nothing can be removed and the app can't be turned off or uninstalled.
 - **PIN**: required to remove apps or pause protection, so a friend or family member can hold it.
 - **Self-protection**: blocks the app's own settings and uninstall pages while the lock or PIN is on.
@@ -90,3 +90,7 @@ Design decisions:
 - [ ] Scheduled blocking (for example, weekdays 9:00 to 17:00)
 - [ ] PreBlock Pro subscription
 - [ ] Usage statistics
+
+---
+
+PreBlock is not affiliated with, endorsed by or sponsored by any of the apps it can block. All app names belong to their respective owners.
