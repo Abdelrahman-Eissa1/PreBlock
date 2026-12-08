@@ -49,6 +49,8 @@ class MainActivity : AppCompatActivity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, dp(40))
+            clipChildren = false
+            clipToPadding = false
         }
         val scroll = ScrollView(this).apply {
             addView(root)
@@ -93,11 +95,15 @@ class MainActivity : AppCompatActivity() {
 
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), 0, dp(16), 0)
+            setPadding(dp(16), 0, dp(16), dp(8))
+            // Let the stat cards overlap the header and keep their shadows
+            clipChildren = false
+            clipToPadding = false
         }
         root.addView(body)
 
         body.addView(statsRow(targets), top(-34))
+        body.translationZ = dpf(1f)
         body.addView(tipCard(), top(18))
         body.addView(sectionTitle(getString(R.string.blocked_apps)), top(26))
         if (targets.isEmpty()) body.addView(emptyCard(), top(10))
