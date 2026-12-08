@@ -20,7 +20,6 @@
     <string name="add_installed">+ إضافة تطبيق من هذا الهاتف</string>
     <string name="add_by_name">+ إضافة أي تطبيق بالاسم</string>
     <string name="add_by_name_help">اكتب اسم التطبيق كما يظهر في متجر Play. سيحجبه PreBlock في المتجر، وكذلك إذا تم تثبيته.</string>
-    <string name="add_by_name_hint">مثال: Bigo Live</string>
     <string name="add">إضافة</string>
     <string name="already_added">هذا التطبيق محجوب بالفعل.</string>
     <string name="remove">إزالة</string>
@@ -103,7 +102,7 @@
     <string name="lock_left">متبقٍ %1$d يوم و%2$d ساعة</string>
     <string name="lock_until">حتى %1$s</string>
     <string name="pin_card_title">الرقم السري</string>
-    <string name="footer">انتباهك ملكٌ لك. فاحمِه.</string>
+    <string name="footer">انتباهك ملكٌ لك، فأحسِن استخدامه.</string>
     <string name="back_to_day">العودة إلى يومي</string>
     <string name="protect_headline">PreBlock يحمي نفسه</string>
     <string name="without_today">اليوم الأول دون %1$s. واصل!</string>

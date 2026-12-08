@@ -1053,7 +1053,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun addByName() {
         val input = EditText(this).apply {
-            hint = getString(R.string.add_by_name_hint)
             inputType = InputType.TYPE_CLASS_TEXT
         }
         AlertDialog.Builder(this)
