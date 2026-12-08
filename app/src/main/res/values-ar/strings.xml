@@ -76,4 +76,76 @@
         <item quantity="many">%d يوم</item>
         <item quantity="other">%d يوم</item>
     </plurals>
+
+    <!-- New design -->
+    <string name="pill_on">الحماية شغّالة</string>
+    <string name="pill_off">الحماية مقفولة · دوس عشان تشغّلها</string>
+    <string name="stat_stopped">محاولات\nاتمنعت</string>
+    <string name="stat_apps">تطبيقات\nمحجوبة</string>
+    <string name="stat_streak">أطول سلسلة\n(أيام)</string>
+    <string name="tip_label">💡 نصيحة النهارده</string>
+    <string name="tip_next">النصيحة اللي بعدها ←</string>
+    <string name="chip_popular">＋ تطبيقات مشهورة</string>
+    <string name="chip_installed">＋ من الموبايل</string>
+    <string name="chip_name">＋ بالاسم</string>
+    <string name="empty_title">لسه مفيش حاجة محجوبة</string>
+    <string name="empty_body">ضيف التطبيقات اللي بتسرق وقتك. نفسك في المستقبل هتشكرك.</string>
+    <string name="blocked_today">✨ اتحجب النهارده</string>
+    <plurals name="days_strong">
+        <item quantity="zero">🔥 صامد من النهارده</item>
+        <item quantity="one">🔥 صامد بقالك يوم</item>
+        <item quantity="two">🔥 صامد بقالك يومين</item>
+        <item quantity="few">🔥 صامد بقالك %d أيام</item>
+        <item quantity="many">🔥 صامد بقالك %d يوم</item>
+        <item quantity="other">🔥 صامد بقالك %d يوم</item>
+    </plurals>
+    <string name="lock_card_title">🔒 قفل الالتزام</string>
+    <string name="lock_left">فاضل %1$d يوم و%2$d ساعة</string>
+    <string name="lock_until">لحد %1$s</string>
+    <string name="pin_card_title">🔑 الرقم السري</string>
+    <string name="footer">انتباهك ملكك. احميه. 💪</string>
+    <string name="back_to_day">ارجع ليومك</string>
+    <string name="protect_headline">PreBlock بيحمي نفسه 🛡️</string>
+    <string name="without_today">✨ أول يوم من غير %1$s. كمّل!</string>
+    <plurals name="days_without">
+        <item quantity="zero">🔥 %1$d يوم من غير %2$s</item>
+        <item quantity="one">🔥 يوم كامل من غير %2$s</item>
+        <item quantity="two">🔥 يومين من غير %2$s</item>
+        <item quantity="few">🔥 %1$d أيام من غير %2$s</item>
+        <item quantity="many">🔥 %1$d يوم من غير %2$s</item>
+        <item quantity="other">🔥 %1$d يوم من غير %2$s</item>
+    </plurals>
+
+    <string-array name="blocked_headlines">
+        <item>مش النهارده. 😎</item>
+        <item>محاولة حلوة! 😉</item>
+        <item>انت أقوى من السكرول.</item>
+        <item>نفسك في المستقبل بتقولك شكرًا.</item>
+        <item>المفاجأة: اخترت نفسك.</item>
+        <item>انتباهك اتحفظ. 🧠</item>
+        <item>الرغبة دي هتعدّي، ومش هيفوتك حاجة.</item>
+    </string-array>
+
+    <string-array name="tips">
+        <item>🛏️|خلّي الموبايل بره السرير|اشحنه بره أوضة النوم واستخدم منبّه عادي. أول وآخر دقايق في يومك تفضل ليك.</item>
+        <item>⏱️|جرّب قاعدة الـ10 دقايق|لما تحس إنك عايز تعمل سكرول، استنى 10 دقايق. الرغبة بتعلى وتهدى زي الموجة.</item>
+        <item>🧠|اعرف السبب|زهقان؟ متوتر؟ بتهرب من حاجة؟ لما تعرف ليه بتمسك الموبايل، دي أول خطوة للتغيير.</item>
+        <item>🔕|اقفل الإشعارات اللي مش من بني آدمين|خلّي التنبيهات بس لرسايل الناس الحقيقيين. كل إشعار دعوة للسكرول.</item>
+        <item>🏠|نضّف الشاشة الرئيسية|حط التطبيقات اللي بتغريك في فولدر في آخر صفحة. كام ضغطة زيادة بيكسروا العادة.</item>
+        <item>🚶|بدّل، متشيلش بس|اختار بديل صغير لوقت السكرول: تمشية قصيرة، كوباية مية، صفحة من كتاب.</item>
+        <item>🎯|قرر قبل ما تفتح|قول لنفسك انت ماسك الموبايل ليه. اعمل الحاجة دي بس، وبعدين سيبه.</item>
+        <item>📱|خلّي الشاشة أبيض وأسود|الشاشة الرمادية بتخلّي الفيد الملوّن أقل جاذبية بكتير. جرّبها من إعدادات إمكانية الوصول أو الرفاهية الرقمية.</item>
+        <item>🍽️|أكل من غير موبايل|سيب الموبايل في أوضة تانية وانت بتاكل. الأكل والكلام أحلى بانتباه كامل.</item>
+        <item>🌅|اكسب أول ساعة|متفتحش السوشيال أول 30 لـ60 دقيقة بعد ما تصحى. ابدأ يومك بأولوياتك انت.</item>
+        <item>📊|بص على الرقم الحقيقي|شوف وقت الشاشة بتاعك في الأسبوع مرة. ساعات كتير بيكون الرقم لوحده كفاية كحافز.</item>
+        <item>🤝|قول لصاحبك|شارك هدفك وخلّي صاحبك يمسك الرقم السري بتاع PreBlock. المحاسبة بتثبّت العادات.</item>
+        <item>🌙|اقفل الشاشات قبل النوم|بطّل سكرول قبل النوم بـ30 لـ60 دقيقة. الفيد اللي مالوش آخر بيصعّب إنك تهدى.</item>
+        <item>✅|عِدّ انتصاراتك|كل مرة بتقاوم فيها الرغبة بتقوّي إرادتك. عِدّ الانتصارات، مش الغلطات.</item>
+        <item>📚|خلّي الاختيار الصح سهل|خلّي كتاب أو كشكول أو هواية جنبك، عشان الاختيار الأحسن يبقى الأسهل.</item>
+        <item>🔁|الفيد مالوش آخر|السكرول اللانهائي معمول من غير نقطة توقف، فحط انت نقطتك: اضبط تايمر قبل ما تفتح التطبيق.</item>
+        <item>🧘|زهق بمزاجك|استنى في الطابور من غير موبايل. الزهق هو المكان اللي الهدوء والأفكار الجديدة بيرجعوا منه.</item>
+        <item>🗓️|حدد وقت للسكرول|لو عايز سوشيال ميديا، اديها وقت ثابت، زي 20 دقيقة بعد العشا، مش اليوم كله.</item>
+        <item>👀|ريّح عينك|كل 20 دقيقة قدام الشاشة، بص على حاجة بعيدة حوالي 6 متر لمدة 20 ثانية.</item>
+        <item>💬|وقعت؟ ابدأ تاني ومتستسلمش|غلطة واحدة مش بتمسح تقدّمك. احجبه تاني وكمّل.</item>
+    </string-array>
 </resources>

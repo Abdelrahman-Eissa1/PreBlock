@@ -27,7 +27,11 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Commitment lock**: lock the block list for 1 to 30 days. Until it ends, nothing can be removed and the app can't be turned off or uninstalled.
 - **PIN**: required to remove apps or pause protection, so a friend or family member can hold it.
 - **Self-protection**: blocks the app's own settings and uninstall pages while the lock or PIN is on.
-- **Progress counter**: shows how many days each app has been blocked.
+- **Progress and stats**: animated counters for attempts stopped, apps blocked and best streak, plus a "days strong" streak on every app.
+- **Daily habit tips**: 20 practical tips on doom scrolling, phone habits and focus, one per day in an animated card, and a random one on the blocked screen.
+- **Silent blocking in the Play Store**: a plain cover in the store's own colour hides the blocked app instantly, with no message.
+- **Motivational blocked screen**: opening a blocked app shows an animated, upbeat page with a streak and a tip instead of the app.
+- **Lively design**: gradient header with an animated logo (turning ring, breathing glow), colourful cards, bouncing buttons and staggered entrance animations, all drawn in code with no extra libraries.
 - **Bilingual**: full English and Arabic (right-to-left) interface.
 - **Privacy-first**: no internet permission, no account, no analytics; all settings stay on the device.
 
@@ -43,11 +47,13 @@ PreBlock runs an Android `AccessibilityService`, the only API that lets a regula
 | `MainActivity.kt` | Main screen: protection status, block list, add-app dialogs, commitment lock and PIN. |
 | `BlockedActivity.kt` | Full-screen "blocked" page with the days-blocked counter. |
 | `Presets.kt` | Popular apps with their package names and websites. |
+| `Ui.kt` | Colour palette, drawable helpers, pill buttons and `MarkView`, the animated logo drawn on a `Canvas`. |
+| `Tips.kt` | Loads the habit tips from string resources and picks the tip of the day. |
 
 Design decisions:
 
 - **Back instead of Home in the Play Store and browsers**: those apps reopen on their last page, so going Home would trap the user on the block. Pressing Back steps out cleanly.
-- **Block before it appears**: the search box is watched as the user types. Once the text heads to a blocked app's name and the Play Store suggests it, the box is cleared before the search is sent. Whenever a block happens, a full-screen accessibility overlay covers the screen first, so the blocked app's results are never seen.
+- **Block before it appears**: the search box is watched as the user types. Once the text heads to a blocked app's name and the Play Store suggests it, the box is cleared before the search is sent. Whenever a block happens, a silent full-screen accessibility overlay in the Play Store's own colour covers the screen first, so the blocked app's results are never seen.
 - **Install-button check**: a Play Store page is blocked only when it shows the blocked app together with an Install button (in 20 languages) or when the app's name is typed into search, so the store's home page stays usable.
 - **No internet permission**: makes the privacy promise verifiable and keeps the Google Play Data Safety answers simple.
 

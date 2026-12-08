@@ -1,17 +1,23 @@
 package com.preblock.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
-import android.widget.Button
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import java.util.concurrent.TimeUnit
 
-/** Full-screen "This is blocked" page. */
+/** Full-screen motivational page shown when a blocked app is opened. */
 class BlockedActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,63 +25,116 @@ class BlockedActivity : AppCompatActivity() {
 
         val reason = intent.getStringExtra(EXTRA_REASON) ?: REASON_APP
         val name = intent.getStringExtra(EXTRA_NAME) ?: ""
-        val d = resources.displayMetrics.density
-        fun px(v: Int) = (v * d).toInt()
+        val protect = reason == REASON_PROTECT
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        val match = LinearLayout.LayoutParams.MATCH_PARENT
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(px(32), px(32), px(32), px(32))
+            setPadding(dp(28), dp(32), dp(28), dp(32))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Palette.PURPLE, Palette.RED, Palette.ORANGE)
+            )
         }
 
+        val mark = MarkView(this)
+        column.addView(mark, LinearLayout.LayoutParams(dp(150), dp(150)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+
+        val headline = if (protect) getString(R.string.protect_headline)
+        else resources.getStringArray(R.array.blocked_headlines).random()
         column.addView(TextView(this).apply {
-            text = "🛑"
-            textSize = 64f
+            text = headline
+            textSize = 30f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, 0)
         })
 
-        val titleRes = when (reason) {
-            REASON_INSTALL -> R.string.blocked_title_install
-            REASON_SITE -> R.string.blocked_title_site
-            REASON_PROTECT -> R.string.blocked_title_protect
-            else -> R.string.blocked_title_app
-        }
-        column.addView(TextView(this).apply {
-            text = getString(titleRes, name)
-            textSize = 24f
-            gravity = Gravity.CENTER
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, px(16), 0, px(8))
-        })
-
-        val subtitle = if (reason == REASON_PROTECT) {
+        val subtitle = if (protect) {
             getString(R.string.blocked_sub_protect)
         } else {
             val target = Store.targets(this).firstOrNull { it.name == name }
             val days = if (target == null) 0
             else TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - target.addedAt).toInt()
-            getString(R.string.blocked_sub) + "\n\n" +
-                    resources.getQuantityString(R.plurals.clean_days, days, days)
+            if (days == 0) getString(R.string.without_today, name)
+            else resources.getQuantityString(R.plurals.days_without, days, days, name)
         }
         column.addView(TextView(this).apply {
             text = subtitle
-            textSize = 16f
+            textSize = 17f
+            setTextColor(0xEBFFFFFF.toInt())
             gravity = Gravity.CENTER
+            setPadding(0, dp(10), 0, 0)
         })
 
-        column.addView(
-            Button(this).apply {
-                text = getString(R.string.ok)
-                isAllCaps = false
-                setOnClickListener { goHome() }
-            },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = px(32) }
-        )
+        if (!protect) {
+            val tip = Tips.all(this).random()
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(18), dp(16), dp(18), dp(18))
+                background = roundRect(0x26FFFFFF, dpf(22f))
+            }
+            card.addView(TextView(this).apply {
+                text = "${tip.emoji}  ${tip.title}"
+                textSize = 16.5f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+            })
+            card.addView(TextView(this).apply {
+                text = tip.body
+                textSize = 14.5f
+                setTextColor(0xE6FFFFFF.toInt())
+                setLineSpacing(0f, 1.15f)
+                setPadding(0, dp(6), 0, 0)
+            })
+            column.addView(card, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(28) })
+        }
+
+        val button = TextView(this).apply {
+            text = getString(R.string.back_to_day)
+            textSize = 17f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Palette.RED)
+            gravity = Gravity.CENTER
+            setPadding(dp(32), dp(16), dp(32), dp(16))
+            background = ripple(roundRect(Color.WHITE, dpf(30f)), 0x22E11D48)
+            elevation = dpf(6f)
+            isClickable = true
+            setOnClickListener {
+                bounce(this)
+                goHome()
+            }
+        }
+        column.addView(button, LinearLayout.LayoutParams(wrap, wrap).apply {
+            topMargin = dp(32)
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
 
         setContentView(column)
+        WindowCompat.getInsetsController(window, column).isAppearanceLightStatusBars = false
+        ViewCompat.setOnApplyWindowInsetsListener(column) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(dp(28) + bars.left, dp(32) + bars.top, dp(28) + bars.right, dp(32) + bars.bottom)
+            insets
+        }
+
+        // Entrance: the logo pops in, the rest slides up one after another
+        mark.scaleX = 0.3f
+        mark.scaleY = 0.3f
+        mark.alpha = 0f
+        mark.animate().scaleX(1f).scaleY(1f).alpha(1f)
+            .setDuration(650).setInterpolator(OvershootInterpolator(2.2f)).start()
+        for (i in 1 until column.childCount) {
+            val c = column.getChildAt(i)
+            c.alpha = 0f
+            c.translationY = dpf(26f)
+            c.animate().alpha(1f).translationY(0f)
+                .setStartDelay(200L + 120L * i).setDuration(450)
+                .setInterpolator(DecelerateInterpolator()).start()
+        }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goHome()

@@ -69,4 +69,68 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+
+    <!-- New design -->
+    <string name="pill_on">Protection is on</string>
+    <string name="pill_off">Protection is off · Tap to turn on</string>
+    <string name="stat_stopped">Attempts\nstopped</string>
+    <string name="stat_apps">Apps\nblocked</string>
+    <string name="stat_streak">Best streak\n(days)</string>
+    <string name="tip_label">💡 Tip of the day</string>
+    <string name="tip_next">Next tip →</string>
+    <string name="chip_popular">＋ Popular apps</string>
+    <string name="chip_installed">＋ On this phone</string>
+    <string name="chip_name">＋ By name</string>
+    <string name="empty_title">Nothing blocked yet</string>
+    <string name="empty_body">Add the apps that steal your time. Future you will thank you.</string>
+    <string name="blocked_today">✨ Blocked today</string>
+    <plurals name="days_strong">
+        <item quantity="one">🔥 %d day strong</item>
+        <item quantity="other">🔥 %d days strong</item>
+    </plurals>
+    <string name="lock_card_title">🔒 Commitment lock</string>
+    <string name="lock_left">%1$dd %2$dh left</string>
+    <string name="lock_until">Until %1$s</string>
+    <string name="pin_card_title">🔑 PIN</string>
+    <string name="footer">Your attention is yours. Guard it. 💪</string>
+    <string name="back_to_day">Back to my day</string>
+    <string name="protect_headline">PreBlock is guarding itself 🛡️</string>
+    <string name="without_today">✨ Day one without %1$s. Keep going!</string>
+    <plurals name="days_without">
+        <item quantity="one">🔥 %1$d day without %2$s</item>
+        <item quantity="other">🔥 %1$d days without %2$s</item>
+    </plurals>
+
+    <string-array name="blocked_headlines">
+        <item>Not today. 😎</item>
+        <item>Nice try! 😉</item>
+        <item>You\'re stronger than the scroll.</item>
+        <item>Your future self says thanks.</item>
+        <item>Plot twist: you chose yourself.</item>
+        <item>Attention saved. 🧠</item>
+        <item>That urge will pass. You won\'t miss a thing.</item>
+    </string-array>
+
+    <string-array name="tips">
+        <item>🛏️|Keep the phone out of bed|Charge it outside your bedroom and use a simple alarm clock. Your first and last minutes of the day stay yours.</item>
+        <item>⏱️|Try the 10-minute rule|When you feel the urge to scroll, wait 10 minutes. Urges rise and fade like a wave.</item>
+        <item>🧠|Name the trigger|Bored, stressed, avoiding a task? Noticing why you reach for your phone is the first step to changing it.</item>
+        <item>🔕|Mute non-human notifications|Keep alerts only for messages from real people. Every badge and buzz is an invitation to scroll.</item>
+        <item>🏠|Clean up your home screen|Move tempting apps to a folder on the last page. A few extra taps break the automatic habit.</item>
+        <item>🚶|Replace, don\'t just remove|Pick a small swap for scroll time: a short walk, a glass of water, a page of a book.</item>
+        <item>🎯|Decide before you unlock|Say what you\'re picking up the phone for. Do that one thing, then put it down.</item>
+        <item>📱|Go grayscale|A black-and-white screen makes colourful feeds far less tempting. Try it in your phone\'s accessibility or wellbeing settings.</item>
+        <item>🍽️|Phone-free meals|Leave the phone in another room while you eat. Food and conversation are better with full attention.</item>
+        <item>🌅|Win the first hour|Skip feeds for the first 30 to 60 minutes after waking. Start the day on your own agenda.</item>
+        <item>📊|Look at the real number|Check your weekly screen time once. Seeing the actual hours is often all the motivation you need.</item>
+        <item>🤝|Tell a friend|Share your goal and let a friend keep your PreBlock PIN. Accountability makes habits stick.</item>
+        <item>🌙|Screens off before sleep|Stop scrolling 30 to 60 minutes before bed. Endless bright feeds make it harder to switch off.</item>
+        <item>✅|Count the wins|Every urge you skip trains your self-control. Count the wins, not the slips.</item>
+        <item>📚|Make the good choice easy|Keep a book, a notebook or a hobby within reach, so the better option is also the easiest one.</item>
+        <item>🔁|Feeds have no bottom|Infinite scroll is built with no stopping point, so bring your own: set a timer before you open an app.</item>
+        <item>🧘|Be bored on purpose|Wait in line without your phone. Boredom is where calm and new ideas come back.</item>
+        <item>🗓️|Give scrolling a time slot|If you want social media, give it a fixed window, like 20 minutes after dinner, not the whole day.</item>
+        <item>👀|Rest your eyes|Every 20 minutes of screen time, look at something about 6 metres away for 20 seconds.</item>
+        <item>💬|Slipped? Restart, don\'t quit|One slip doesn\'t erase your progress. Block it again and keep going.</item>
+    </string-array>
 </resources>

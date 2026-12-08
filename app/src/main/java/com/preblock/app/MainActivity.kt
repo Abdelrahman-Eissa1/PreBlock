@@ -1,16 +1,23 @@
 package com.preblock.app
 
+import android.animation.Animator
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
+import android.view.animation.DecelerateInterpolator
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -18,6 +25,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import java.text.DateFormat
 import java.util.Date
@@ -27,103 +35,524 @@ import java.util.concurrent.TimeUnit
 class MainActivity : AppCompatActivity() {
 
     private lateinit var root: LinearLayout
+    private var hero: View? = null
+    private var topInset = 0
+    private var animateEntrance = true
+    private var tipIndex = -1
+    private val loops = mutableListOf<Animator>()
 
-    private fun px(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+    private val match = LinearLayout.LayoutParams.MATCH_PARENT
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(20), px(20), px(20), px(40))
+            setPadding(0, 0, 0, dp(40))
         }
-        val scroll = ScrollView(this).apply { addView(root) }
+        val scroll = ScrollView(this).apply {
+            addView(root)
+            setBackgroundColor(Palette.BG)
+            isVerticalScrollBarEnabled = false
+        }
         setContentView(scroll)
+        // White status bar icons over the colourful header
+        WindowCompat.getInsetsController(window, scroll).isAppearanceLightStatusBars = false
         ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            topInset = bars.top
+            v.setPadding(bars.left, 0, bars.right, bars.bottom)
+            hero?.let { it.setPadding(it.paddingLeft, dp(24) + topInset, it.paddingRight, it.paddingBottom) }
             insets
         }
     }
 
     override fun onResume() {
         super.onResume()
+        animateEntrance = true
         render()
+    }
+
+    override fun onPause() {
+        stopLoops()
+        super.onPause()
     }
 
     // ---------------- Screen ----------------
 
     private fun render() {
+        stopLoops()
         root.removeAllViews()
-        val hasPin = Store.hasPin(this)
+        val on = isServiceEnabled()
+        val targets = Store.targets(this)
         val locked = Store.isLocked(this)
 
-        heading(getString(R.string.app_name), 28f)
-        body(getString(R.string.tagline))
-        gap()
+        val h = buildHero(on)
+        hero = h
+        root.addView(h)
 
-        // Protection on/off
-        val on = isServiceEnabled()
-        heading(getString(if (on) R.string.status_on else R.string.status_off), 18f)
-        if (!on) {
-            body(getString(R.string.status_off_hint))
-            button(getString(R.string.turn_on)) { showDisclosure() }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), 0, dp(16), 0)
         }
-        gap()
+        root.addView(body)
 
-        // Blocked apps
-        heading(getString(R.string.blocked_apps), 20f)
-        val targets = Store.targets(this)
-        if (targets.isEmpty()) body(getString(R.string.empty_list))
-        for (t in targets) row(t, locked)
-        button(getString(R.string.add_popular)) { addPopular() }
-        button(getString(R.string.add_installed)) { addInstalled() }
-        button(getString(R.string.add_by_name)) { addByName() }
-        gap()
+        body.addView(statsRow(targets), top(-34))
+        body.addView(tipCard(), top(18))
+        body.addView(sectionTitle(getString(R.string.blocked_apps)), top(26))
+        if (targets.isEmpty()) body.addView(emptyCard(), top(10))
+        for (t in targets) body.addView(appRow(t, locked), top(10))
+        body.addView(chipsRow(), top(14))
+        body.addView(lockCard(locked), top(26))
+        body.addView(pinCard(locked), top(14))
+        body.addView(footer(), top(30))
 
-        // Commitment lock
-        heading(getString(R.string.lock_title), 20f)
-        if (locked) {
-            body(getString(R.string.lock_active, formatTime(Store.lockUntil(this))))
-        } else {
-            body(getString(R.string.lock_none))
-            button(getString(R.string.lock_button)) { pickLock() }
-        }
-        gap()
-
-        // PIN
-        heading(getString(R.string.pin_title), 20f)
-        body(getString(if (hasPin) R.string.pin_on else R.string.pin_off))
-        button(getString(if (hasPin) R.string.pin_change else R.string.pin_set)) { changePin() }
-        if (hasPin && !locked) {
-            button(getString(R.string.pause_protection)) { pauseProtection() }
+        if (animateEntrance) {
+            animateEntrance = false
+            for (i in 0 until body.childCount) {
+                val c = body.getChildAt(i)
+                c.alpha = 0f
+                c.translationY = dpf(30f)
+                c.animate().alpha(1f).translationY(0f)
+                    .setStartDelay(70L * i).setDuration(450)
+                    .setInterpolator(DecelerateInterpolator()).start()
+            }
         }
     }
 
-    private fun row(t: BlockTarget, locked: Boolean) {
-        val line = LinearLayout(this).apply {
+    private fun top(margin: Int) = LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(margin) }
+
+    private fun loop(a: Animator) {
+        loops.add(a)
+        a.start()
+    }
+
+    private fun stopLoops() {
+        loops.forEach { it.cancel() }
+        loops.clear()
+    }
+
+    /** Colourful header: animated logo, name, tagline and protection status. */
+    private fun buildHero(on: Boolean): View {
+        val r = dpf(36f)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Palette.RED, Palette.ORANGE, Palette.AMBER)
+            ).apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r) }
+            setPadding(dp(24), dp(24) + topInset, dp(24), dp(60))
+        }
+        box.addView(MarkView(this), LinearLayout.LayoutParams(dp(124), dp(124)))
+        box.addView(TextView(this).apply {
+            text = getString(R.string.app_name)
+            textSize = 34f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        })
+        box.addView(TextView(this).apply {
+            text = getString(R.string.tagline)
+            textSize = 15f
+            setTextColor(0xEBFFFFFF.toInt())
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(18))
+        })
+        box.addView(statusPill(on))
+        return box
+    }
+
+    private fun statusPill(on: Boolean): View {
+        val pill = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, px(6), 0, px(6))
+            setPadding(dp(16), dp(10), dp(18), dp(10))
+            background = ripple(roundRect(if (on) 0x33FFFFFF else Color.WHITE, dpf(24f)), 0x33E11D48)
         }
-        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        texts.addView(TextView(this).apply {
+        val dot = View(this).apply { background = circle(if (on) Palette.GREEN else Palette.RED) }
+        pill.addView(dot, LinearLayout.LayoutParams(dp(10), dp(10)))
+        pill.addView(TextView(this).apply {
+            text = getString(if (on) R.string.pill_on else R.string.pill_off)
+            textSize = 15f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (on) Color.WHITE else Palette.RED)
+            setPadding(dp(10), 0, 0, 0)
+        })
+        loop(ObjectAnimator.ofFloat(dot, View.ALPHA, 1f, 0.2f).apply {
+            duration = 800
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+        })
+        if (!on) {
+            pill.isClickable = true
+            pill.setOnClickListener { showDisclosure() }
+            loop(ObjectAnimator.ofPropertyValuesHolder(
+                pill,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.06f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.06f)
+            ).apply {
+                duration = 650
+                repeatMode = ValueAnimator.REVERSE
+                repeatCount = ValueAnimator.INFINITE
+            })
+        }
+        return pill
+    }
+
+    /** Three stat cards that count up: attempts stopped, apps blocked, best streak. */
+    private fun statsRow(targets: List<BlockTarget>): View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val best = targets.maxOfOrNull { daysSince(it.addedAt) } ?: 0
+        val items = listOf(
+            Triple(Store.blockCount(this), R.string.stat_stopped, Palette.RED),
+            Triple(targets.size, R.string.stat_apps, Palette.VIOLET),
+            Triple(best, R.string.stat_streak, Palette.ORANGE)
+        )
+        items.forEachIndexed { i, (value, label, color) ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(6), dp(16), dp(6), dp(14))
+                background = roundRect(Color.WHITE, dpf(22f))
+                elevation = dpf(6f)
+            }
+            val num = TextView(this).apply {
+                text = "0"
+                textSize = 28f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(color)
+                gravity = Gravity.CENTER
+            }
+            card.addView(num)
+            card.addView(TextView(this).apply {
+                text = getString(label)
+                textSize = 12.5f
+                setTextColor(Palette.MUTED)
+                gravity = Gravity.CENTER
+            })
+            row.addView(card, LinearLayout.LayoutParams(0, wrap, 1f).apply { if (i > 0) marginStart = dp(10) })
+            countUp(num, value)
+        }
+        return row
+    }
+
+    private fun countUp(tv: TextView, to: Int) {
+        if (to <= 0) return
+        ValueAnimator.ofInt(0, to).apply {
+            duration = 1000
+            startDelay = 300
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { tv.text = (it.animatedValue as Int).toString() }
+            start()
+        }
+    }
+
+    /** "Tip of the day" card with a Next button that slides in the next tip. */
+    private fun tipCard(): View {
+        val tips = Tips.all(this)
+        if (tipIndex < 0) tipIndex = Tips.indexOfTheDay(this)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(16))
+            background = gradient(dpf(24f), Palette.PURPLE, Palette.VIOLET)
+            elevation = dpf(4f)
+        }
+        card.addView(TextView(this).apply {
+            text = getString(R.string.tip_label)
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(0xCCFFFFFF.toInt())
+        })
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(10), 0, dp(12))
+        }
+        val emoji = TextView(this).apply { textSize = 40f }
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), 0, 0, 0)
+        }
+        val title = TextView(this).apply {
+            textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+        }
+        val tipBody = TextView(this).apply {
+            textSize = 14.5f
+            setTextColor(0xEBFFFFFF.toInt())
+            setLineSpacing(0f, 1.15f)
+            setPadding(0, dp(4), 0, 0)
+        }
+        texts.addView(title)
+        texts.addView(tipBody)
+        content.addView(emoji)
+        content.addView(texts, LinearLayout.LayoutParams(0, wrap, 1f))
+        card.addView(content)
+
+        fun show(i: Int) {
+            val t = tips[i]
+            emoji.text = t.emoji
+            title.text = t.title
+            tipBody.text = t.body
+        }
+        show(tipIndex)
+
+        val next = TextView(this).apply {
+            text = getString(R.string.tip_next)
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            background = ripple(roundRect(0x33FFFFFF, dpf(18f)))
+            isClickable = true
+        }
+        next.setOnClickListener {
+            bounce(next)
+            content.animate().alpha(0f).translationX(-dpf(28f)).setDuration(160).withEndAction {
+                tipIndex = (tipIndex + 1) % tips.size
+                show(tipIndex)
+                content.translationX = dpf(28f)
+                content.animate().alpha(1f).translationX(0f).setDuration(240).start()
+            }.start()
+        }
+        card.addView(next, LinearLayout.LayoutParams(wrap, wrap).apply { gravity = Gravity.END })
+        return card
+    }
+
+    private fun sectionTitle(s: String) = TextView(this).apply {
+        text = s
+        textSize = 21f
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Palette.INK)
+    }
+
+    private fun emptyCard(): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(24), dp(20), dp(24))
+            background = roundRect(Color.WHITE, dpf(22f))
+            elevation = dpf(2f)
+        }
+        val emoji = TextView(this).apply { text = "🧘"; textSize = 46f }
+        card.addView(emoji)
+        card.addView(TextView(this).apply {
+            text = getString(R.string.empty_title)
+            textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Palette.INK)
+            setPadding(0, dp(8), 0, dp(4))
+        })
+        card.addView(TextView(this).apply {
+            text = getString(R.string.empty_body)
+            textSize = 14.5f
+            setTextColor(Palette.MUTED)
+            gravity = Gravity.CENTER
+        })
+        loop(ObjectAnimator.ofFloat(emoji, View.TRANSLATION_Y, 0f, -dpf(8f)).apply {
+            duration = 1400
+            repeatMode = ValueAnimator.REVERSE
+            repeatCount = ValueAnimator.INFINITE
+        })
+        return card
+    }
+
+    /** One blocked app: coloured letter avatar, name, streak, remove button. */
+    private fun appRow(t: BlockTarget, locked: Boolean): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(12), dp(12))
+            background = roundRect(Color.WHITE, dpf(20f))
+            elevation = dpf(2f)
+        }
+        val color = Palette.AVATARS[Math.floorMod(t.name.lowercase().hashCode(), Palette.AVATARS.size)]
+        row.addView(TextView(this).apply {
+            text = t.name.take(1).uppercase()
+            textSize = 20f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            background = circle(color)
+        }, LinearLayout.LayoutParams(dp(46), dp(46)))
+
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), 0, dp(8), 0)
+        }
+        col.addView(TextView(this).apply {
             text = t.name
             textSize = 17f
-            setTypeface(typeface, Typeface.BOLD)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Palette.INK)
         })
         val days = daysSince(t.addedAt)
-        texts.addView(TextView(this).apply {
-            text = resources.getQuantityString(R.plurals.clean_days, days, days)
-            textSize = 14f
+        col.addView(TextView(this).apply {
+            text = if (days == 0) getString(R.string.blocked_today)
+            else resources.getQuantityString(R.plurals.days_strong, days, days)
+            textSize = 13.5f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Palette.ORANGE)
         })
-        line.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        line.addView(Button(this).apply {
-            text = getString(if (locked) R.string.locked_short else R.string.remove)
-            isAllCaps = false
-            isEnabled = !locked
-            setOnClickListener { tryRemove(t) }
+        row.addView(col, LinearLayout.LayoutParams(0, wrap, 1f))
+
+        row.addView(TextView(this).apply {
+            text = if (locked) "🔒" else "✕"
+            textSize = 16f
+            gravity = Gravity.CENTER
+            setTextColor(Palette.MUTED)
+            background = ripple(circle(Palette.SOFT), 0x22000000)
+            isClickable = true
+            setOnClickListener {
+                bounce(this)
+                tryRemove(t)
+            }
+        }, LinearLayout.LayoutParams(dp(40), dp(40)))
+        return row
+    }
+
+    /** Small pill buttons to add apps, in a row that scrolls sideways on narrow phones. */
+    private fun chipsRow(): View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val chips = listOf(
+            R.string.chip_popular to { addPopular() },
+            R.string.chip_installed to { addInstalled() },
+            R.string.chip_name to { addByName() }
+        )
+        chips.forEachIndexed { i, (label, action) ->
+            val chip = pillButton(getString(label), filled = i == 0) { action() }.apply {
+                textSize = 14f
+                setPadding(dp(16), dp(10), dp(16), dp(10))
+            }
+            row.addView(chip, LinearLayout.LayoutParams(wrap, wrap).apply {
+                if (i > 0) marginStart = dp(8)
+                topMargin = dp(4)
+                bottomMargin = dp(6)
+            })
+        }
+        return HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            addView(row)
+        }
+    }
+
+    /** Commitment lock: a countdown with a progress bar when on, a call to action when off. */
+    private fun lockCard(locked: Boolean): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(20))
+            elevation = dpf(3f)
+        }
+        if (locked) {
+            card.background = gradient(dpf(24f), Palette.NIGHT, Palette.PURPLE)
+            card.addView(TextView(this).apply {
+                text = getString(R.string.lock_card_title)
+                textSize = 18f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+            })
+            val now = System.currentTimeMillis()
+            val until = Store.lockUntil(this)
+            val start = Store.lockStart(this).takeIf { it in 1 until until } ?: (until - TimeUnit.DAYS.toMillis(1))
+            val left = (until - now).coerceAtLeast(0)
+            val d = TimeUnit.MILLISECONDS.toDays(left)
+            val h = TimeUnit.MILLISECONDS.toHours(left) % 24
+            card.addView(TextView(this).apply {
+                text = getString(R.string.lock_left, d, h)
+                textSize = 28f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                setPadding(0, dp(6), 0, 0)
+            })
+            card.addView(TextView(this).apply {
+                text = getString(R.string.lock_until, formatTime(until))
+                textSize = 13.5f
+                setTextColor(0xCCFFFFFF.toInt())
+            })
+            val track = FrameLayout(this).apply { background = roundRect(0x33FFFFFF, dpf(6f)) }
+            val fill = View(this).apply { background = gradient(dpf(6f), Palette.AMBER, Palette.ORANGE) }
+            track.addView(fill, FrameLayout.LayoutParams(0, FrameLayout.LayoutParams.MATCH_PARENT))
+            card.addView(track, LinearLayout.LayoutParams(match, dp(12)).apply { topMargin = dp(16) })
+            val frac = ((now - start).toFloat() / (until - start).toFloat()).coerceIn(0.03f, 1f)
+            track.post {
+                ValueAnimator.ofInt(0, (track.width * frac).toInt()).apply {
+                    duration = 1100
+                    startDelay = 300
+                    interpolator = DecelerateInterpolator()
+                    addUpdateListener {
+                        val lp = fill.layoutParams
+                        lp.width = it.animatedValue as Int
+                        fill.layoutParams = lp
+                    }
+                    start()
+                }
+            }
+        } else {
+            card.background = roundRect(Color.WHITE, dpf(24f))
+            card.addView(TextView(this).apply {
+                text = getString(R.string.lock_card_title)
+                textSize = 18f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Palette.INK)
+            })
+            card.addView(TextView(this).apply {
+                text = getString(R.string.lock_none)
+                textSize = 14.5f
+                setTextColor(Palette.MUTED)
+                setPadding(0, dp(6), 0, dp(14))
+            })
+            card.addView(pillButton(getString(R.string.lock_button), filled = true) { pickLock() },
+                LinearLayout.LayoutParams(match, wrap))
+        }
+        return card
+    }
+
+    private fun pinCard(locked: Boolean): View {
+        val hasPin = Store.hasPin(this)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(20))
+            background = roundRect(Color.WHITE, dpf(24f))
+            elevation = dpf(3f)
+        }
+        card.addView(TextView(this).apply {
+            text = getString(R.string.pin_card_title)
+            textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Palette.INK)
         })
-        root.addView(line)
+        card.addView(TextView(this).apply {
+            text = getString(if (hasPin) R.string.pin_on else R.string.pin_off)
+            textSize = 14.5f
+            setTextColor(Palette.MUTED)
+            setPadding(0, dp(6), 0, dp(14))
+        })
+        card.addView(pillButton(getString(if (hasPin) R.string.pin_change else R.string.pin_set), filled = false) {
+            changePin()
+        }, LinearLayout.LayoutParams(match, wrap))
+        if (hasPin && !locked) {
+            card.addView(TextView(this).apply {
+                text = getString(R.string.pause_protection)
+                textSize = 14f
+                setTextColor(Palette.MUTED)
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(14), dp(8), dp(2))
+                isClickable = true
+                setOnClickListener { pauseProtection() }
+            })
+        }
+        return card
+    }
+
+    private fun footer() = TextView(this).apply {
+        text = getString(R.string.footer)
+        textSize = 14f
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Palette.MUTED)
+        gravity = Gravity.CENTER
     }
 
     // ---------------- Adding apps ----------------
@@ -298,43 +727,8 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------- Small helpers ----------------
 
-    private fun heading(s: String, size: Float) {
-        root.addView(TextView(this).apply {
-            text = s
-            textSize = size
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, px(4), 0, px(4))
-        })
-    }
-
-    private fun body(s: String) {
-        root.addView(TextView(this).apply {
-            text = s
-            textSize = 15f
-            setPadding(0, px(2), 0, px(4))
-        })
-    }
-
-    private fun button(s: String, onClick: () -> Unit) {
-        root.addView(
-            Button(this).apply {
-                text = s
-                isAllCaps = false
-                setOnClickListener { onClick() }
-            },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = px(6) }
-        )
-    }
-
-    private fun gap() {
-        root.addView(View(this), LinearLayout.LayoutParams(1, px(20)))
-    }
-
     private fun padded(v: View): View = FrameLayout(this).apply {
-        setPadding(px(24), px(8), px(24), 0)
+        setPadding(dp(24), dp(8), dp(24), 0)
         addView(v)
     }
 

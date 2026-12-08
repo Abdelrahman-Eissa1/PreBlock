@@ -23,6 +23,8 @@ object Store {
     private const val K_SALT = "pin_salt"
     private const val K_LOCK = "lock_until"
     private const val K_PAUSE = "pause_until"
+    private const val K_LOCK_START = "lock_start"
+    private const val K_BLOCKS = "blocks"
 
     @Volatile
     private var cache: List<BlockTarget>? = null
@@ -106,9 +108,19 @@ object Store {
 
     fun lockUntil(ctx: Context) = prefs(ctx).getLong(K_LOCK, 0L)
 
-    fun setLockUntil(ctx: Context, time: Long) = prefs(ctx).edit().putLong(K_LOCK, time).apply()
+    fun setLockUntil(ctx: Context, time: Long) =
+        prefs(ctx).edit().putLong(K_LOCK, time).putLong(K_LOCK_START, System.currentTimeMillis()).apply()
+
+    fun lockStart(ctx: Context) = prefs(ctx).getLong(K_LOCK_START, 0L)
 
     fun isLocked(ctx: Context) = System.currentTimeMillis() < lockUntil(ctx)
+
+    // ---------- Stats ----------
+
+    /** How many times PreBlock stopped a blocked app, page or website. */
+    fun blockCount(ctx: Context) = prefs(ctx).getInt(K_BLOCKS, 0)
+
+    fun addBlock(ctx: Context) = prefs(ctx).edit().putInt(K_BLOCKS, blockCount(ctx) + 1).apply()
 
     // ---------- Protecting PreBlock itself ----------
 
