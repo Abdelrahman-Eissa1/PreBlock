@@ -24,7 +24,7 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Block on open**: shows a full-screen "blocked" page when a blocked app is opened.
 - **Block on the web**: detects a blocked app's website in common browsers.
 - **Flexible block list**: pick from popular apps in one tap, from the apps on the phone, or type any app's name with live suggestions as you type.
-- **Commitment lock**: lock the block list for 1 to 30 days. Until it ends, nothing can be removed and the app can't be turned off or uninstalled.
+- **Commitment locks**: lock any or all apps for 1 hour to 30 days, each with its own end time. A live countdown (days, hours, minutes, seconds) shows one big timer, or a list of timers when apps end at different times. Until a lock ends, that app can't be removed and PreBlock can't be turned off or uninstalled.
 - **PIN**: required to remove apps or pause protection, so a friend or family member can hold it.
 - **Self-protection**: blocks the app's own settings and uninstall pages while the lock or PIN is on.
 - **Progress and stats**: animated counters for attempts stopped, apps blocked and best streak, plus a "days strong" streak on every app.

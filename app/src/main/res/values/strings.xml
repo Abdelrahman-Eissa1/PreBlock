@@ -28,7 +28,7 @@
     <string name="locked_cant_remove">Your list is locked until %1$s.</string>
 
     <string name="lock_title">Commitment lock</string>
-    <string name="lock_none">Lock your list for a few days. Nobody, not even you, can remove apps or turn PreBlock off until it ends.</string>
+    <string name="lock_none">Lock some or all of your apps for a few hours or days. Until it ends, nobody, not even you, can remove them or turn PreBlock off.</string>
     <string name="lock_active">Locked until %1$s. Nothing can be removed and PreBlock can\'t be turned off until then.</string>
     <string name="lock_button">Lock my list</string>
     <string name="lock_pick">Lock for how long?</string>
@@ -186,4 +186,16 @@
     <string name="pin_enter_sub">Type the PIN you set for PreBlock.</string>
     <string name="pin_new_sub">4 to 8 digits. Give it to a friend for extra protection.</string>
     <string name="pin_try_again">Wrong PIN. Try again.</string>
+
+    <!-- Per-app locks -->
+    <string name="lock_left_full">%1$dd %2$02dh %3$02dm %4$02ds left</string>
+    <string name="locks_title">Commitment locks</string>
+    <string name="lock_more">Lock more apps</string>
+    <string name="lock_this_app">Lock this app</string>
+    <string name="lock_choose_apps">Which apps do you want to lock?</string>
+    <string name="next">Next</string>
+    <plurals name="hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
 </resources>

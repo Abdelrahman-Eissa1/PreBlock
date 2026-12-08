@@ -27,7 +27,7 @@
     <string name="locked_cant_remove">قائمتك مقفلة حتى %1$s.</string>
 
     <string name="lock_title">قفل الالتزام</string>
-    <string name="lock_none">اقفل قائمتك لعدة أيام. لن يتمكن أحد، ولا حتى أنت، من إزالة التطبيقات أو إيقاف PreBlock حتى تنتهي المدة.</string>
+    <string name="lock_none">اقفل بعض تطبيقاتك أو جميعها لعدة ساعات أو أيام. لن يتمكن أحد، ولا حتى أنت، من إزالتها أو إيقاف PreBlock حتى تنتهي المدة.</string>
     <string name="lock_active">القائمة مقفلة حتى %1$s. لا يمكن إزالة أي تطبيق أو إيقاف PreBlock قبل ذلك.</string>
     <string name="lock_button">اقفل قائمتي</string>
     <string name="lock_pick">ما مدة القفل؟</string>
@@ -213,4 +213,20 @@
     <string name="pin_enter_sub">أدخل الرقم السري الذي عيّنته لـ PreBlock.</string>
     <string name="pin_new_sub">من 4 إلى 8 أرقام. أعطه لصديق للحصول على حماية إضافية.</string>
     <string name="pin_try_again">الرقم السري غير صحيح. حاول مرة أخرى.</string>
+
+    <!-- Per-app locks -->
+    <string name="lock_left_full">متبقٍ %1$d ي %2$02d س %3$02d د %4$02d ث</string>
+    <string name="locks_title">أقفال الالتزام</string>
+    <string name="lock_more">قفل تطبيقات أخرى</string>
+    <string name="lock_this_app">قفل هذا التطبيق</string>
+    <string name="lock_choose_apps">ما التطبيقات التي تريد قفلها؟</string>
+    <string name="next">التالي</string>
+    <plurals name="hours">
+        <item quantity="zero">%d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعة</item>
+        <item quantity="other">%d ساعة</item>
+    </plurals>
 </resources>

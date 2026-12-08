@@ -10,6 +10,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
@@ -89,6 +91,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         stopLoops()
+        ticker.removeCallbacks(tick)
         super.onPause()
     }
 
@@ -96,6 +99,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun render() {
         stopLoops()
+        ticker.removeCallbacks(tick)
+        countdowns.clear()
         root.removeAllViews()
         val on = isServiceEnabled()
         val targets = Store.targets(this)
@@ -117,29 +122,31 @@ class MainActivity : AppCompatActivity() {
         body.addView(statsRow(targets), top(-34))
         body.translationZ = dpf(1f)
         body.addView(tipCard(), top(18))
-        // Apps that were under a lock that just finished get their own list
-        val lockEnd = Store.lockUntil(this)
-        val (justUnlocked, others) =
-            if (Store.lockEndedRecently(this)) targets.partition { it.addedAt < lockEnd }
-            else Pair(emptyList(), targets)
+        // Apps whose lock just finished get their own list
+        val justUnlocked = Store.recentlyUnlocked(this)
+        val unlockedIds = justUnlocked.map { it.id }.toSet()
+        val others = targets.filter { it.id !in unlockedIds }
         if (justUnlocked.isNotEmpty()) {
+            val lockEnd = justUnlocked.maxOf { it.lockUntil }
             body.addView(sectionTitle(getString(R.string.lock_done_title)), top(26))
             body.addView(TextView(this).apply {
                 text = getString(R.string.lock_done_body, formatTime(lockEnd))
                 textSize = 14.5f
                 setTextColor(Palette.MUTED)
             }, top(4))
-            for (t in justUnlocked) body.addView(appRow(t, false), top(10))
+            for (t in justUnlocked) body.addView(appRow(t, t.isLocked()), top(10))
         }
         if (others.isNotEmpty() || justUnlocked.isEmpty()) {
             body.addView(sectionTitle(getString(R.string.blocked_apps)), top(26))
         }
         if (targets.isEmpty()) body.addView(emptyCard(), top(10))
-        for (t in others) body.addView(appRow(t, locked), top(10))
+        for (t in others) body.addView(appRow(t, t.isLocked()), top(10))
         body.addView(chipsRow(), top(14))
-        body.addView(lockCard(locked), top(26))
+        body.addView(lockCard(targets), top(26))
         body.addView(pinCard(locked), top(14))
         body.addView(footer(), top(30))
+
+        if (countdowns.isNotEmpty()) ticker.post(tick)
 
         if (animateEntrance) {
             animateEntrance = false
@@ -504,58 +511,85 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Commitment lock: a countdown with a progress bar when on, a call to action when off. */
-    private fun lockCard(locked: Boolean): View {
+    // ---------------- Commitment locks ----------------
+
+    private val ticker = Handler(Looper.getMainLooper())
+
+    /** Countdown labels on screen and the time each one counts down to. */
+    private val countdowns = mutableListOf<Pair<TextView, Long>>()
+
+    /** Updates every countdown once a second; when a lock ends, the screen reloads. */
+    private val tick = object : Runnable {
+        override fun run() {
+            val now = System.currentTimeMillis()
+            var ended = false
+            for ((label, until) in countdowns) {
+                val left = until - now
+                if (left <= 0) ended = true
+                label.text = countdown(left)
+            }
+            if (ended) render() else ticker.postDelayed(this, 1000)
+        }
+    }
+
+    /** "2d 04h 12m 33s left" */
+    private fun countdown(leftMillis: Long): String {
+        val left = leftMillis.coerceAtLeast(0)
+        val d = TimeUnit.MILLISECONDS.toDays(left)
+        val h = TimeUnit.MILLISECONDS.toHours(left) % 24
+        val m = TimeUnit.MILLISECONDS.toMinutes(left) % 60
+        val sec = TimeUnit.MILLISECONDS.toSeconds(left) % 60
+        return getString(R.string.lock_left_full, d, h, m, sec)
+    }
+
+    private fun liveCountdown(until: Long, size: Float, color: Int) = TextView(this).apply {
+        text = countdown(until - System.currentTimeMillis())
+        textSize = size
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(color)
+        countdowns.add(this to until)
+    }
+
+    /** A progress bar on the dark lock card that fills to how much of the lock has passed. */
+    private fun lockBar(start: Long, until: Long, height: Int): View {
+        val now = System.currentTimeMillis()
+        val from = if (start in 1 until until) start else until - TimeUnit.DAYS.toMillis(1)
+        val frac = ((now - from).toFloat() / (until - from).toFloat()).coerceIn(0.03f, 1f)
+        val track = FrameLayout(this).apply { background = roundRect(0x33FFFFFF, dpf(6f)) }
+        val fill = View(this).apply { background = gradient(dpf(6f), Palette.ROSE, Color.WHITE) }
+        track.addView(fill, FrameLayout.LayoutParams(0, FrameLayout.LayoutParams.MATCH_PARENT))
+        track.layoutParams = LinearLayout.LayoutParams(match, dp(height))
+        track.post {
+            ValueAnimator.ofInt(0, (track.width * frac).toInt()).apply {
+                duration = 1000
+                interpolator = DecelerateInterpolator()
+                addUpdateListener {
+                    val lp = fill.layoutParams
+                    lp.width = it.animatedValue as Int
+                    fill.layoutParams = lp
+                }
+                start()
+            }
+        }
+        return track
+    }
+
+    /**
+     * Commitment lock card.
+     * - Nothing locked: a call to action.
+     * - All locked apps end at the same time: one big live countdown.
+     * - Different end times: a list of locks, soonest first, each with its own countdown.
+     */
+    private fun lockCard(targets: List<BlockTarget>): View {
+        val now = System.currentTimeMillis()
+        val lockedApps = targets.filter { it.isLocked(now) }.sortedBy { it.lockUntil }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(18), dp(20), dp(20))
             elevation = dpf(3f)
         }
-        if (locked) {
-            card.background = gradient(dpf(24f), Palette.WINE, 0xFF4C0519.toInt())
-            card.addView(TextView(this).apply {
-                text = getString(R.string.lock_card_title)
-                textSize = 18f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.WHITE)
-            })
-            val now = System.currentTimeMillis()
-            val until = Store.lockUntil(this)
-            val start = Store.lockStart(this).takeIf { it in 1 until until } ?: (until - TimeUnit.DAYS.toMillis(1))
-            val left = (until - now).coerceAtLeast(0)
-            val d = TimeUnit.MILLISECONDS.toDays(left)
-            val h = TimeUnit.MILLISECONDS.toHours(left) % 24
-            card.addView(TextView(this).apply {
-                text = getString(R.string.lock_left, d, h)
-                textSize = 28f
-                typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.WHITE)
-                setPadding(0, dp(6), 0, 0)
-            })
-            card.addView(TextView(this).apply {
-                text = getString(R.string.lock_until, formatTime(until))
-                textSize = 13.5f
-                setTextColor(0xCCFFFFFF.toInt())
-            })
-            val track = FrameLayout(this).apply { background = roundRect(0x33FFFFFF, dpf(6f)) }
-            val fill = View(this).apply { background = gradient(dpf(6f), Palette.ROSE, Color.WHITE) }
-            track.addView(fill, FrameLayout.LayoutParams(0, FrameLayout.LayoutParams.MATCH_PARENT))
-            card.addView(track, LinearLayout.LayoutParams(match, dp(12)).apply { topMargin = dp(16) })
-            val frac = ((now - start).toFloat() / (until - start).toFloat()).coerceIn(0.03f, 1f)
-            track.post {
-                ValueAnimator.ofInt(0, (track.width * frac).toInt()).apply {
-                    duration = 1100
-                    startDelay = 300
-                    interpolator = DecelerateInterpolator()
-                    addUpdateListener {
-                        val lp = fill.layoutParams
-                        lp.width = it.animatedValue as Int
-                        fill.layoutParams = lp
-                    }
-                    start()
-                }
-            }
-        } else {
+
+        if (lockedApps.isEmpty()) {
             card.background = roundRect(Color.WHITE, dpf(24f))
             card.addView(TextView(this).apply {
                 text = getString(R.string.lock_card_title)
@@ -571,6 +605,90 @@ class MainActivity : AppCompatActivity() {
             })
             card.addView(pillButton(getString(R.string.lock_button), filled = true) { pickLock() },
                 LinearLayout.LayoutParams(match, wrap))
+            return card
+        }
+
+        card.background = gradient(dpf(24f), Palette.WINE, 0xFF4C0519.toInt())
+        val sameTime = lockedApps.map { it.lockUntil / 60000 }.distinct().size == 1
+
+        if (sameTime) {
+            val first = lockedApps.first()
+            card.addView(TextView(this).apply {
+                text = getString(R.string.lock_card_title)
+                textSize = 18f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+            })
+            card.addView(TextView(this).apply {
+                text = lockedApps.joinToString(", ") { it.name }
+                textSize = 14f
+                setTextColor(0xCCFFFFFF.toInt())
+                setPadding(0, dp(2), 0, 0)
+            })
+            card.addView(liveCountdown(first.lockUntil, 28f, Color.WHITE).apply {
+                setPadding(0, dp(8), 0, 0)
+            })
+            card.addView(TextView(this).apply {
+                text = getString(R.string.lock_until, formatTime(first.lockUntil))
+                textSize = 13.5f
+                setTextColor(0xCCFFFFFF.toInt())
+            })
+            val bar = lockBar(first.lockStart, first.lockUntil, 12)
+            card.addView(bar, LinearLayout.LayoutParams(match, dp(12)).apply { topMargin = dp(16) })
+        } else {
+            card.addView(TextView(this).apply {
+                text = getString(R.string.locks_title)
+                textSize = 18f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                setPadding(0, 0, 0, dp(6))
+            })
+            for (t in lockedApps) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                row.addView(TextView(this).apply {
+                    text = t.name.take(1).uppercase()
+                    textSize = 15f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Color.WHITE)
+                    gravity = Gravity.CENTER
+                    background = circle(avatarColor(t.name))
+                }, LinearLayout.LayoutParams(dp(34), dp(34)))
+                val col = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), 0, 0, 0)
+                }
+                col.addView(TextView(this).apply {
+                    text = t.name
+                    textSize = 15.5f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Color.WHITE)
+                })
+                col.addView(liveCountdown(t.lockUntil, 14f, 0xE6FFFFFF.toInt()))
+                row.addView(col, LinearLayout.LayoutParams(0, wrap, 1f))
+                card.addView(row, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
+                card.addView(lockBar(t.lockStart, t.lockUntil, 6),
+                    LinearLayout.LayoutParams(match, dp(6)).apply { topMargin = dp(8) })
+            }
+        }
+
+        if (targets.any { !it.isLocked(now) }) {
+            card.addView(TextView(this).apply {
+                text = getString(R.string.lock_more)
+                textSize = 14.5f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                background = ripple(roundRect(0x26FFFFFF, dpf(22f)))
+                isClickable = true
+                setOnClickListener {
+                    bounce(this)
+                    pickLock()
+                }
+            }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(18) })
         }
         return card
     }
@@ -882,13 +1000,12 @@ class MainActivity : AppCompatActivity() {
     /** "Apps blocked" card → the list of blocked apps. */
     private fun appsSheet() {
         val targets = Store.targets(this)
-        val locked = Store.isLocked(this)
         sheet(getString(R.string.sheet_apps_title), getString(R.string.sheet_apps_sub)) { list ->
             if (targets.isEmpty()) emptyNote(list, getString(R.string.empty_body))
             for (t in targets.sortedByDescending { daysSince(it.addedAt) }) {
                 addRow(list, sheetRow(
                     t.name.take(1).uppercase(), avatarColor(t.name), t.name,
-                    streakText(daysSince(t.addedAt)), if (locked) getString(R.string.locked_short) else null
+                    streakText(daysSince(t.addedAt)), if (t.isLocked()) getString(R.string.locked_short) else null
                 ))
             }
         }
@@ -1102,11 +1219,21 @@ class MainActivity : AppCompatActivity() {
         render()
     }
 
+    /** Tapping an app's lock icon: locked → when it ends; not locked → lock it or remove it. */
     private fun tryRemove(t: BlockTarget) {
-        if (Store.isLocked(this)) {
-            toast(getString(R.string.locked_cant_remove, formatTime(Store.lockUntil(this))))
+        if (t.isLocked()) {
+            toast(getString(R.string.locked_cant_remove, formatTime(t.lockUntil)))
             return
         }
+        AlertDialog.Builder(this)
+            .setTitle(t.name)
+            .setItems(arrayOf(getString(R.string.lock_this_app), getString(R.string.remove))) { _, i ->
+                if (i == 0) pickLock(setOf(t.id)) else confirmRemove(t)
+            }
+            .show()
+    }
+
+    private fun confirmRemove(t: BlockTarget) {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.remove_title, t.name))
             .setMessage(R.string.remove_body)
@@ -1122,22 +1249,48 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------- Commitment lock ----------------
 
-    private fun pickLock() {
+    /** Lock apps: pick which ones (unless [only] is given), then for how long. */
+    private fun pickLock(only: Set<String>? = null) {
         if (!isServiceEnabled()) {
             toast(getString(R.string.turn_on_first))
             return
         }
-        val options = intArrayOf(1, 3, 7, 14, 30)
-        val labels = options.map { resources.getQuantityString(R.plurals.days, it, it) }.toTypedArray()
+        if (only != null) {
+            chooseLockLength(only)
+            return
+        }
+        val now = System.currentTimeMillis()
+        val apps = Store.targets(this).filter { !it.isLocked(now) }
+        if (apps.isEmpty()) {
+            toast(getString(R.string.empty_title))
+            return
+        }
+        val checked = BooleanArray(apps.size) { true }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.lock_choose_apps)
+            .setMultiChoiceItems(apps.map { it.name }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+            .setPositiveButton(R.string.next) { _, _ ->
+                val ids = apps.filterIndexed { i, _ -> checked[i] }.map { it.id }.toSet()
+                if (ids.isNotEmpty()) chooseLockLength(ids)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun chooseLockLength(ids: Set<String>) {
+        val hours = listOf(1, 6, 12)
+        val days = listOf(1, 3, 7, 14, 30)
+        val lengths = hours.map { TimeUnit.HOURS.toMillis(it.toLong()) } + days.map { TimeUnit.DAYS.toMillis(it.toLong()) }
+        val labels = (hours.map { resources.getQuantityString(R.plurals.hours, it, it) } +
+                days.map { resources.getQuantityString(R.plurals.days, it, it) }).toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(R.string.lock_pick)
             .setItems(labels) { _, i ->
-                val until = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(options[i].toLong())
                 AlertDialog.Builder(this)
                     .setTitle(R.string.lock_confirm_title)
                     .setMessage(getString(R.string.lock_confirm_body, labels[i]))
                     .setPositiveButton(R.string.lock_button) { _, _ ->
-                        Store.setLockUntil(this, until)
+                        Store.lockApps(this, ids, System.currentTimeMillis() + lengths[i])
                         render()
                     }
                     .setNegativeButton(R.string.cancel, null)

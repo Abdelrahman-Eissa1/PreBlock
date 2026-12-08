@@ -12,8 +12,13 @@ data class BlockTarget(
     val name: String,            // shown to the user, and matched against Play Store titles
     val packages: Set<String>,   // package names of the real app, if known
     val domains: Set<String>,    // websites to block in the browser, if known
-    val addedAt: Long
-)
+    val addedAt: Long,
+    val lockStart: Long = 0L,    // when its commitment lock started (0 = never locked)
+    val lockUntil: Long = 0L     // when its commitment lock ends (0 = never locked)
+) {
+    /** True while this app's commitment lock is running. */
+    fun isLocked(now: Long = System.currentTimeMillis()) = lockUntil > now
+}
 
 /** One time PreBlock stopped something: when, which app, and how (install, app, site, protect). */
 data class BlockEvent(val time: Long, val name: String, val kind: String)
@@ -40,10 +45,18 @@ object Store {
 
     fun targets(ctx: Context): List<BlockTarget> {
         cache?.let { return it }
-        val list = try {
+        var list = try {
             parse(prefs(ctx).getString(K_TARGETS, "[]") ?: "[]")
         } catch (e: Exception) {
             emptyList()
+        }
+        // Older versions had one lock for the whole list: give each app that lock
+        val oldUntil = prefs(ctx).getLong(K_LOCK, 0L)
+        if (oldUntil > 0L) {
+            val oldStart = prefs(ctx).getLong(K_LOCK_START, 0L)
+            list = list.map { if (it.lockUntil == 0L && it.addedAt < oldUntil) it.copy(lockStart = oldStart, lockUntil = oldUntil) else it }
+            prefs(ctx).edit().remove(K_LOCK).remove(K_LOCK_START)
+                .putString(K_TARGETS, toJson(list)).apply()
         }
         cache = list
         return list
@@ -67,7 +80,9 @@ object Store {
                 name = o.getString("name"),
                 packages = o.getJSONArray("packages").strings(),
                 domains = o.getJSONArray("domains").strings(),
-                addedAt = o.getLong("addedAt")
+                addedAt = o.getLong("addedAt"),
+                lockStart = o.optLong("lockStart", 0L),
+                lockUntil = o.optLong("lockUntil", 0L)
             )
         }
     }
@@ -83,6 +98,8 @@ object Store {
             o.put("packages", JSONArray(t.packages.toList()))
             o.put("domains", JSONArray(t.domains.toList()))
             o.put("addedAt", t.addedAt)
+            o.put("lockStart", t.lockStart)
+            o.put("lockUntil", t.lockUntil)
             arr.put(o)
         }
         return arr.toString()
@@ -110,20 +127,26 @@ object Store {
 
     // ---------- Commitment lock ----------
 
-    fun lockUntil(ctx: Context) = prefs(ctx).getLong(K_LOCK, 0L)
-
-    fun setLockUntil(ctx: Context, time: Long) =
-        prefs(ctx).edit().putLong(K_LOCK, time).putLong(K_LOCK_START, System.currentTimeMillis()).apply()
-
-    fun lockStart(ctx: Context) = prefs(ctx).getLong(K_LOCK_START, 0L)
-
-    fun isLocked(ctx: Context) = System.currentTimeMillis() < lockUntil(ctx)
-
-    /** True for 7 days after a commitment lock ends (until a new lock starts). */
-    fun lockEndedRecently(ctx: Context): Boolean {
-        val until = lockUntil(ctx)
+    /** Locks the given apps until [until]. Apps already locked longer keep their later end. */
+    fun lockApps(ctx: Context, ids: Set<String>, until: Long) {
         val now = System.currentTimeMillis()
-        return until > 0 && now >= until && now - until < 7L * 24 * 60 * 60 * 1000
+        save(ctx, targets(ctx).map {
+            if (it.id in ids && it.lockUntil < until) {
+                it.copy(lockStart = if (it.isLocked(now)) it.lockStart else now, lockUntil = until)
+            } else it
+        })
+    }
+
+    /** True while at least one app is locked. */
+    fun isLocked(ctx: Context): Boolean {
+        val now = System.currentTimeMillis()
+        return targets(ctx).any { it.isLocked(now) }
+    }
+
+    /** Apps whose lock ended in the last 7 days (and that aren't locked again). */
+    fun recentlyUnlocked(ctx: Context): List<BlockTarget> {
+        val now = System.currentTimeMillis()
+        return targets(ctx).filter { it.lockUntil in (now - 7L * 24 * 60 * 60 * 1000)..now }
     }
 
     // ---------- Stats ----------
