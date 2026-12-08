@@ -532,14 +532,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** "2d 04h 12m 33s left" */
+    /** "2d 04h 12m 33s left", "4h 12m 33s left", "12m 33s left" or "33s left" */
     private fun countdown(leftMillis: Long): String {
         val left = leftMillis.coerceAtLeast(0)
         val d = TimeUnit.MILLISECONDS.toDays(left)
         val h = TimeUnit.MILLISECONDS.toHours(left) % 24
         val m = TimeUnit.MILLISECONDS.toMinutes(left) % 60
         val sec = TimeUnit.MILLISECONDS.toSeconds(left) % 60
-        return getString(R.string.lock_left_full, d, h, m, sec)
+        // Only show the units that matter: no "0d" under a day, no hours under an hour, and so on
+        return when {
+            d > 0 -> getString(R.string.lock_left_full, d, h, m, sec)
+            h > 0 -> getString(R.string.lock_left_h, h, m, sec)
+            m > 0 -> getString(R.string.lock_left_m, m, sec)
+            else -> getString(R.string.lock_left_s, sec)
+        }
     }
 
     private fun liveCountdown(until: Long, size: Float, color: Int) = TextView(this).apply {

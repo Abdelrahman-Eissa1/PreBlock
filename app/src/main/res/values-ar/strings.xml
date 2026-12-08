@@ -216,6 +216,9 @@
 
     <!-- Per-app locks -->
     <string name="lock_left_full">متبقٍ %1$d ي %2$02d س %3$02d د %4$02d ث</string>
+    <string name="lock_left_h">متبقٍ %1$d س %2$02d د %3$02d ث</string>
+    <string name="lock_left_m">متبقٍ %1$d د %2$02d ث</string>
+    <string name="lock_left_s">متبقٍ %1$d ث</string>
     <string name="locks_title">أقفال الالتزام</string>
     <string name="lock_more">قفل تطبيقات أخرى</string>
     <string name="lock_this_app">قفل هذا التطبيق</string>

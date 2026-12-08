@@ -189,6 +189,9 @@
 
     <!-- Per-app locks -->
     <string name="lock_left_full">%1$dd %2$02dh %3$02dm %4$02ds left</string>
+    <string name="lock_left_h">%1$dh %2$02dm %3$02ds left</string>
+    <string name="lock_left_m">%1$dm %2$02ds left</string>
+    <string name="lock_left_s">%1$ds left</string>
     <string name="locks_title">Commitment locks</string>
     <string name="lock_more">Lock more apps</string>
     <string name="lock_this_app">Lock this app</string>
