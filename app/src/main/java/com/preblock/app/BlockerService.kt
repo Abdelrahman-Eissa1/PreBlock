@@ -79,13 +79,15 @@ class BlockerService : AccessibilityService() {
                 }
             }
 
-            // 3b. On its page or in search results: the page shows an action button for it
-            //     (Install, or Cancel while downloading, or Open if already installed).
-            //     Cover the screen, cancel any download that already started, then go back under it.
-            fun has(words: Set<String>) = texts.any { t -> words.any { it.equals(t.trim(), ignoreCase = true) } }
-            val cancel = Match.findButton(root, CANCEL_WORDS)
-            val onAppPage = has(INSTALL_WORDS) || has(OPEN_WORDS) || cancel != null
-            val hit = if (onAppPage) targets.firstOrNull { t -> texts.any { Match.nameMatches(it, t.name) } } else null
+            // 3b. On its own page or in search results: an Install / Cancel / Open button that
+            //     belongs to the blocked app. Cover the screen, cancel any download that already
+            //     started, then restart the store on its home page under the cover.
+            //     Just seeing the app in a list (home page, recommendations) doesn't count.
+            val pieces = Match.pieces(root)
+            val actionWords = INSTALL_WORDS + CANCEL_WORDS + OPEN_WORDS
+            val density = resources.displayMetrics.density
+            val hit = targets.firstOrNull { Match.actionFor(pieces, it.name, actionWords, density) }
+            val cancel = if (hit != null) Match.findButton(root, CANCEL_WORDS) else null
             if (hit != null) {
                 showShield(hit.name, BlockedActivity.REASON_INSTALL)
                 cancel?.performAction(AccessibilityNodeInfo.ACTION_CLICK)

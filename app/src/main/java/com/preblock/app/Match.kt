@@ -1,5 +1,6 @@
 package com.preblock.app
 
+import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 
 /** Helpers for reading what is on screen. */
@@ -31,6 +32,56 @@ object Match {
         if (t.length < 2 || n.isEmpty()) return false
         if (t.contains(n)) return true
         return n.startsWith(t) && screen.any { nameMatches(it, name) }
+    }
+
+    /** A piece of text on screen and where it is. */
+    data class Piece(val text: String, val box: Rect)
+
+    /** Every text (and description) on screen with its position. */
+    fun pieces(root: AccessibilityNodeInfo): List<Piece> {
+        val out = ArrayList<Piece>()
+        val stack = ArrayDeque<AccessibilityNodeInfo>()
+        stack.addLast(root)
+        var seen = 0
+        while (stack.isNotEmpty() && seen < 3000) {
+            val node = stack.removeLast()
+            seen++
+            val label = (node.text ?: node.contentDescription)?.toString()?.trim()
+            if (!label.isNullOrEmpty()) {
+                val box = Rect()
+                node.getBoundsInScreen(box)
+                if (!box.isEmpty) out.add(Piece(label, box))
+            }
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { stack.addLast(it) }
+            }
+        }
+        return out
+    }
+
+    /**
+     * True only when an Install / Cancel / Open button on screen belongs to the app [name]:
+     *  - on the same row as its name (search results), or
+     *  - just under its name and overlapping it sideways (the app's own page, the top search result).
+     * A blocked app merely shown in a list or carousel (home page, "Recommended") doesn't count,
+     * and neither does another app's button nearby, so the user can scroll the Play Store freely.
+     */
+    fun actionFor(pieces: List<Piece>, name: String, actionWords: Set<String>, density: Float): Boolean {
+        fun isAction(t: String) = actionWords.any { it.equals(t, ignoreCase = true) }
+        val names = pieces.filter { nameMatches(it.text, name) && !isAction(it.text) }
+        if (names.isEmpty()) return false
+        val band = 40 * density
+        for (b in pieces.filter { isAction(it.text) }) {
+            for (n in names) {
+                val sameRow = kotlin.math.abs(n.box.centerY() - b.box.centerY()) < band &&
+                        (n.box.right <= b.box.left + 4 || n.box.left >= b.box.right - 4)
+                val gap = b.box.top - n.box.bottom
+                val justBelow = gap >= -4 && gap < 320 * density &&
+                        n.box.left < b.box.right && n.box.right > b.box.left
+                if (sameRow || justBelow) return true
+            }
+        }
+        return false
     }
 
     /** The tappable element showing one of [words] (e.g. the Play Store's Cancel button), or null. */
