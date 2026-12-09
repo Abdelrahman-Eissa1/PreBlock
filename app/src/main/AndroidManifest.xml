@@ -6,6 +6,10 @@
     <!-- Lets PreBlock open Android's own uninstall dialog for a blocked app that got installed anyway -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!-- "Reddit is unlocked" notifications, and setting the reminder again after a restart -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -54,6 +58,14 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_config" />
         </service>
+        <receiver
+            android:name=".LockAlertReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Remembers the language chosen inside the app on Android 12 and older -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

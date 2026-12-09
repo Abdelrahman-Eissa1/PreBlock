@@ -238,4 +238,38 @@
     <string name="installed_sub">تم تثبيت %1$s للتو، لكنه في قائمة الحجب لديك.</string>
     <string name="uninstall_now">إلغاء تثبيت %1$s</string>
     <string name="later">لاحقًا</string>
+
+    <!-- Settings and lock reminders -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_sub">اجعل PreBlock يعمل بالطريقة التي تناسبك.</string>
+    <string name="set_general">عام</string>
+    <string name="set_language">اللغة</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_ar">العربية</string>
+    <string name="set_notify">تذكيرات القفل</string>
+    <string name="set_notify_sub">تلقَّ إشعارًا عند انتهاء قفل أي تطبيق.</string>
+    <string name="set_protection">الحماية</string>
+    <string name="set_accessibility">خدمة إمكانية الوصول</string>
+    <string name="set_accessibility_off">متوقفة · اضغط للتفعيل</string>
+    <string name="set_pin_none">لا يوجد رقم سري بعد. يمكن لأي شخص إزالة التطبيقات.</string>
+    <string name="set_data">بياناتك</string>
+    <string name="set_reset">إعادة ضبط الإحصائيات</string>
+    <string name="set_reset_sub">مسح عدد المحاولات والسجل. تبقى تطبيقاتك المحجوبة كما هي.</string>
+    <string name="set_reset_confirm">سيؤدي هذا إلى مسح عدد المحاولات والسجل. تبقى تطبيقاتك المحجوبة والأقفال كما هي.</string>
+    <string name="set_reset_done">تم مسح الإحصائيات.</string>
+    <string name="reset">إعادة الضبط</string>
+    <string name="set_about">حول التطبيق</string>
+    <string name="set_about_body">لا يغادر هاتفك أي شيء تفعله. لا يرتبط PreBlock بأي من التطبيقات التي يمكنه حجبها.</string>
+    <string name="notif_channel">تذكيرات القفل</string>
+    <string name="notif_one_title">تم فتح قفل %1$s</string>
+    <string name="notif_one_body">انتهى القفل. لا يزال التطبيق محجوبًا، ويمكنك إزالته الآن إن أردت.</string>
+    <plurals name="notif_many_title">
+        <item quantity="zero">تم فتح قفل %d تطبيق</item>
+        <item quantity="one">تم فتح قفل تطبيق واحد</item>
+        <item quantity="two">تم فتح قفل تطبيقين</item>
+        <item quantity="few">تم فتح قفل %d تطبيقات</item>
+        <item quantity="many">تم فتح قفل %d تطبيقًا</item>
+        <item quantity="other">تم فتح قفل %d تطبيق</item>
+    </plurals>
+    <string name="notif_many_body">انتهت الأقفال لكل من: %1$s. لا تزال محجوبة.</string>
 </resources>

@@ -237,7 +237,8 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
         stroke.strokeWidth = 5.5f
         val k = if (p >= 0f) easeOut(seg(p, 0.6f, 0.86f)) else 1f
         if (k > 0f) {
-            canvas.drawLine(46.96f, 53.04f, 46.96f + 22.08f * k, 53.04f - 22.08f * k, stroke)
+            // drawn from the top of the circle down to the bottom
+            canvas.drawLine(69.04f, 30.96f, 69.04f - 22.08f * k, 30.96f + 22.08f * k, stroke)
         }
         canvas.restore()
     }

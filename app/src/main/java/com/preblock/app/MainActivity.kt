@@ -1,5 +1,6 @@
 package com.preblock.app
 
+import android.Manifest
 import android.animation.Animator
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
@@ -9,6 +10,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -37,6 +39,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -85,6 +88,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        LockAlerts.schedule(this)
         animateEntrance = true
         render()
     }
@@ -187,7 +191,24 @@ class MainActivity : AppCompatActivity() {
             clipChildren = false
             clipToPadding = false
         }
-        box.addView(TextView(this).apply {
+        val topRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        topRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings)
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = getString(R.string.settings_title)
+            background = ripple(circle(0x33FFFFFF))
+            isClickable = true
+            setOnClickListener {
+                bounce(this)
+                animate().rotationBy(90f).setDuration(300).start()
+                settingsSheet()
+            }
+        }, LinearLayout.LayoutParams(dp(40), dp(40)))
+        topRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        topRow.addView(TextView(this).apply {
             text = getString(R.string.lang_switch)
             textSize = 13.5f
             typeface = Typeface.DEFAULT_BOLD
@@ -199,7 +220,8 @@ class MainActivity : AppCompatActivity() {
                 bounce(this)
                 switchLanguage()
             }
-        }, LinearLayout.LayoutParams(wrap, wrap).apply { gravity = Gravity.END })
+        })
+        box.addView(topRow, LinearLayout.LayoutParams(match, wrap))
 
         val mark = MarkView(this).apply {
             isClickable = true
@@ -818,7 +840,7 @@ class MainActivity : AppCompatActivity() {
     // ---------------- Pop-up sheets for the stat cards ----------------
 
     /** A bottom sheet that slides up: handle, emoji + title, subtitle, then rows filled by [fill]. */
-    private fun sheet(title: String, subtitle: String, fill: (LinearLayout) -> Unit) {
+    private fun sheet(title: String, subtitle: String, fill: (LinearLayout) -> Unit): Dialog {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val r = dpf(28f)
@@ -894,6 +916,7 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
         panel.translationY = dpf(600f)
         panel.animate().translationY(0f).setDuration(340).setInterpolator(DecelerateInterpolator(1.6f)).start()
+        return dialog
     }
 
     /** A white row card: coloured letter (or emoji) circle, title, subtitle, optional extra view below. */
@@ -1138,6 +1161,146 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    // ---------------- Settings ----------------
+
+    /** Asks Android 13+ for permission to show the "app is unlocked" notification. */
+    private fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && !LockAlerts.canNotify(this)) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7)
+        }
+    }
+
+    /** "›" pointing the reading direction (flipped for Arabic). */
+    private fun chevron() = TextView(this).apply {
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        text = if (rtl) "‹" else "›"
+        textSize = 24f
+        setTextColor(Palette.MUTED)
+        setPadding(dp(8), 0, dp(4), dp(2))
+    }
+
+    /** A settings row: title, optional subtitle, optional control on the side; tappable if [onClick]. */
+    private fun settingRow(title: String, subtitle: String?, trailing: View? = null, onClick: (() -> Unit)? = null): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(14), dp(12), dp(14))
+            background = if (onClick != null) ripple(roundRect(Color.WHITE, dpf(18f)), 0x14E11D48)
+            else roundRect(Color.WHITE, dpf(18f))
+            elevation = dpf(1.5f)
+        }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(TextView(this).apply {
+            text = title
+            textSize = 16f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Palette.INK)
+        })
+        if (subtitle != null) {
+            col.addView(TextView(this).apply {
+                text = subtitle
+                textSize = 13.5f
+                setTextColor(Palette.MUTED)
+                setPadding(0, dp(2), 0, 0)
+            })
+        }
+        row.addView(col, LinearLayout.LayoutParams(0, wrap, 1f))
+        if (trailing != null) row.addView(trailing)
+        if (onClick != null) {
+            row.isClickable = true
+            row.setOnClickListener { onClick() }
+        }
+        return row
+    }
+
+    private fun settingsSheet() {
+        val arabic = resources.configuration.locales[0].language == "ar"
+        val on = isServiceEnabled()
+        val hasPin = Store.hasPin(this)
+        val locked = Store.isLocked(this)
+        var dialog: Dialog? = null
+        dialog = sheet(getString(R.string.settings_title), getString(R.string.settings_sub)) { list ->
+            // General
+            smallTitle(list, getString(R.string.set_general))
+            addRow(list, settingRow(
+                getString(R.string.set_language),
+                getString(if (arabic) R.string.lang_name_ar else R.string.lang_name_en),
+                chevron()
+            ) {
+                dialog?.dismiss()
+                switchLanguage()
+            })
+            val notifySwitch = SwitchCompat(this).apply {
+                isChecked = Store.notifyLocks(this@MainActivity)
+                setOnCheckedChangeListener { _, checked ->
+                    Store.setNotifyLocks(this@MainActivity, checked)
+                    if (checked) askNotificationPermission()
+                }
+            }
+            addRow(list, settingRow(
+                getString(R.string.set_notify), getString(R.string.set_notify_sub), notifySwitch
+            ) { notifySwitch.isChecked = !notifySwitch.isChecked })
+
+            // Protection
+            smallTitle(list, getString(R.string.set_protection))
+            addRow(list, settingRow(
+                getString(R.string.set_accessibility),
+                getString(if (on) R.string.pill_on else R.string.set_accessibility_off),
+                chevron()
+            ) {
+                dialog?.dismiss()
+                if (on) startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) else showDisclosure()
+            })
+            addRow(list, settingRow(
+                getString(if (hasPin) R.string.pin_change else R.string.pin_set),
+                getString(if (hasPin) R.string.pin_on else R.string.set_pin_none),
+                chevron()
+            ) {
+                dialog?.dismiss()
+                changePin()
+            })
+            if (hasPin && !locked) {
+                addRow(list, settingRow(getString(R.string.pause_protection), null, chevron()) {
+                    dialog?.dismiss()
+                    pauseProtection()
+                })
+            }
+
+            // Your data
+            smallTitle(list, getString(R.string.set_data))
+            addRow(list, settingRow(
+                getString(R.string.set_reset), getString(R.string.set_reset_sub), chevron()
+            ) {
+                dialog?.dismiss()
+                confirmReset()
+            })
+
+            // About
+            smallTitle(list, getString(R.string.set_about))
+            val version = try {
+                packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+            } catch (e: Exception) {
+                ""
+            }
+            addRow(list, settingRow(getString(R.string.app_name) + " " + version, getString(R.string.set_about_body)))
+        }
+    }
+
+    private fun confirmReset() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.set_reset)
+            .setMessage(R.string.set_reset_confirm)
+            .setPositiveButton(R.string.reset) { _, _ ->
+                withPin {
+                    Store.resetStats(this)
+                    toast(getString(R.string.set_reset_done))
+                    render()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     // ---------------- Adding apps ----------------
 
     private fun addPopular() {
@@ -1297,6 +1460,8 @@ class MainActivity : AppCompatActivity() {
                     .setMessage(getString(R.string.lock_confirm_body, labels[i]))
                     .setPositiveButton(R.string.lock_button) { _, _ ->
                         Store.lockApps(this, ids, System.currentTimeMillis() + lengths[i])
+                        LockAlerts.schedule(this)
+                        if (Store.notifyLocks(this)) askNotificationPermission()
                         render()
                     }
                     .setNegativeButton(R.string.cancel, null)

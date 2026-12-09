@@ -34,6 +34,8 @@ object Store {
     private const val K_LOCK_START = "lock_start"
     private const val K_BLOCKS = "blocks"
     private const val K_LOG = "log"
+    private const val K_NOTIFY = "notify_locks"
+    private const val K_LAST_CHECK = "last_lock_check"
 
     @Volatile
     private var cache: List<BlockTarget>? = null
@@ -177,6 +179,19 @@ object Store {
     } catch (e: Exception) {
         emptyList()
     }
+
+    /** Clears the attempts counter and history (the block list stays). */
+    fun resetStats(ctx: Context) = prefs(ctx).edit().remove(K_BLOCKS).remove(K_LOG).apply()
+
+    // ---------- Settings ----------
+
+    fun notifyLocks(ctx: Context) = prefs(ctx).getBoolean(K_NOTIFY, true)
+
+    fun setNotifyLocks(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean(K_NOTIFY, on).apply()
+
+    fun lastLockCheck(ctx: Context) = prefs(ctx).getLong(K_LAST_CHECK, 0L)
+
+    fun setLastLockCheck(ctx: Context, time: Long) = prefs(ctx).edit().putLong(K_LAST_CHECK, time).apply()
 
     // ---------- Protecting PreBlock itself ----------
 

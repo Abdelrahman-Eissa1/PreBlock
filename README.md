@@ -27,6 +27,8 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Flexible block list**: pick from popular apps in one tap, from the apps on the phone, or type any app's name with live suggestions as you type.
 - **Commitment locks**: lock any or all apps for 1 hour to 30 days, each with its own end time. A live countdown (days, hours, minutes, seconds) shows one big timer, or a list of timers when apps end at different times. Until a lock ends, that app can't be removed and PreBlock can't be turned off or uninstalled.
 - **PIN**: required to remove apps or pause protection, so a friend or family member can hold it.
+- **Lock reminders**: a notification when an app's lock ends, scheduled with `AlarmManager` and restored after a restart.
+- **Settings**: language, lock reminders, protection status, PIN, pause protection, reset statistics and app info in one sheet.
 - **Self-protection**: blocks the app's own settings and uninstall pages while the lock or PIN is on.
 - **Progress and stats**: animated counters for attempts stopped, apps blocked and best streak, plus a "days strong" streak on every app.
 - **Tappable stats**: each stat card opens a bottom sheet you can swipe down to close: blocked apps with streaks, attempts stopped per app with a recent history, and streak medals (1 to 100 days) with progress to the next one.
@@ -53,6 +55,7 @@ PreBlock runs an Android `AccessibilityService`, the only API that lets a regula
 | `BlockedActivity.kt` | Full-screen "blocked" page with the days-blocked counter. |
 | `Presets.kt` | Popular apps with their package names and websites. |
 | `Ui.kt` | Colour palette, drawable helpers, pill buttons and `MarkView`, the animated logo drawn on a `Canvas`. |
+| `LockAlerts.kt` | Schedules the next lock-end alarm and posts the "app is unlocked" notification; a receiver re-schedules after a restart. |
 | `Tips.kt` | Loads the habit tips from string resources and picks the tip of the day. |
 
 Design decisions:

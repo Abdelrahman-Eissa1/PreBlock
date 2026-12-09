@@ -207,4 +207,34 @@
     <string name="installed_sub">%1$s was just installed, but it\'s on your block list.</string>
     <string name="uninstall_now">Uninstall %1$s</string>
     <string name="later">Later</string>
+
+    <!-- Settings and lock reminders -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_sub">Make PreBlock work your way.</string>
+    <string name="set_general">General</string>
+    <string name="set_language">Language</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_ar">العربية</string>
+    <string name="set_notify">Lock reminders</string>
+    <string name="set_notify_sub">Get a notification when an app\'s lock ends.</string>
+    <string name="set_protection">Protection</string>
+    <string name="set_accessibility">Accessibility service</string>
+    <string name="set_accessibility_off">Off · Tap to turn on</string>
+    <string name="set_pin_none">No PIN yet. Anyone can remove apps.</string>
+    <string name="set_data">Your data</string>
+    <string name="set_reset">Reset statistics</string>
+    <string name="set_reset_sub">Clear attempts stopped and history. Your blocked apps stay.</string>
+    <string name="set_reset_confirm">This clears your attempts counter and history. Your blocked apps and locks stay as they are.</string>
+    <string name="set_reset_done">Statistics cleared.</string>
+    <string name="reset">Reset</string>
+    <string name="set_about">About</string>
+    <string name="set_about_body">Nothing you do leaves your phone. PreBlock is not affiliated with the apps it can block.</string>
+    <string name="notif_channel">Lock reminders</string>
+    <string name="notif_one_title">%1$s is unlocked</string>
+    <string name="notif_one_body">Your lock has ended. It\'s still blocked, and you can remove it now if you want.</string>
+    <plurals name="notif_many_title">
+        <item quantity="one">%d app is unlocked</item>
+        <item quantity="other">%d apps are unlocked</item>
+    </plurals>
+    <string name="notif_many_body">Locks ended for %1$s. They\'re still blocked.</string>
 </resources>
