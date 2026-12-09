@@ -99,7 +99,7 @@ fun Context.pillButton(text: String, filled: Boolean, onClick: () -> Unit): Text
     }
 
 /**
- * The PreBlock mark, animated: a capital "P" whose bowl holds a no-entry slash, with a slowly turning dashed ring and a soft breathing glow behind it.
+ * The PreBlock mark, animated: a "p" whose round part is a no-entry sign, with a slowly turning dashed ring and a soft breathing glow behind it.
  */
 class MarkView(context: Context, private val markColor: Int = Color.WHITE) : View(context) {
 
@@ -120,15 +120,7 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
-    /** The bowl of the capital P, drawn as one stroke: top bar, round side, bottom bar. */
-    private val bowl = android.graphics.Path().apply {
-        moveTo(39.5f, 25.5f)
-        lineTo(56f, 25.5f)
-        arcTo(android.graphics.RectF(42.5f, 25.5f, 69.5f, 52.5f), -90f, 180f, false)
-        lineTo(39.5f, 52.5f)
-    }
-    private val bowlLength = android.graphics.PathMeasure(bowl, false).length
-    private val bowlPart = android.graphics.Path()
+    private val ringBox = android.graphics.RectF(42f, 26f, 74f, 58f)
 
     /** -1 when idle; 0..1 while the "block" story plays after a tap. */
     private var story = -1f
@@ -148,7 +140,7 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
     }
 
     /**
-     * Plays the logo's story: the stem dips, the bowl draws itself,
+     * Plays the logo's story: the stem dips, the circle draws itself,
      * and the slash strikes through from top to bottom.
      * [onBlocked] runs at the moment the slash lands.
      */
@@ -212,30 +204,31 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
         canvas.save()
         canvas.translate(cx, cy)
         canvas.scale(s * 0.72f, s * 0.72f)
-        canvas.translate(-54.5f, -51f)
+        canvas.translate(-58f, -50.25f)
 
         val p = story
         // 1. The stem of the "p" dips down and springs back
         val drop = if (p >= 0f) (sin(seg(p, 0f, 0.42f) * PI) * 5.0).toFloat() else 0f
         canvas.save()
         canvas.translate(0f, drop)
-        canvas.drawRect(36f, 22f, 43f, 80f, fill)
+        canvas.drawRect(38.5f, 22.5f, 45.5f, 78f, fill)
         canvas.restore()
 
-        // 2. The bowl of the P draws itself
+        // 2. The circle draws itself around it
         stroke.strokeWidth = 7f
-        val drawn = if (p >= 0f) easeOut(seg(p, 0.12f, 0.62f)) else 1f
-        if (drawn > 0f) {
-            bowlPart.reset()
-            android.graphics.PathMeasure(bowl, false).getSegment(0f, bowlLength * drawn, bowlPart, true)
-            canvas.drawPath(bowlPart, stroke)
+        if (p >= 0f) {
+            val sweep = 360f * easeOut(seg(p, 0.12f, 0.62f))
+            if (sweep > 0f) canvas.drawArc(ringBox, -90f, sweep, false, stroke)
+        } else {
+            canvas.drawCircle(58f, 42f, 16f, stroke)
         }
 
-        // 3. The slash strikes through, from the top of the bowl down
+        // 3. The slash strikes through: blocked
         stroke.strokeWidth = 5.5f
         val k = if (p >= 0f) easeOut(seg(p, 0.6f, 0.86f)) else 1f
         if (k > 0f) {
-            canvas.drawLine(63.07f, 31.93f, 63.07f - 17.07f * k, 31.93f + 17.07f * k, stroke)
+            // drawn from the top of the circle down to the bottom
+            canvas.drawLine(69.04f, 30.96f, 69.04f - 22.08f * k, 30.96f + 22.08f * k, stroke)
         }
         canvas.restore()
     }
