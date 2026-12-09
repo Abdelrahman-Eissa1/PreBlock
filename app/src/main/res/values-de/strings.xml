@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Blockiere Apps, bevor du sie überhaupt installieren kannst.</string>
+
+    <string name="status_on">Schutz ist AKTIV</string>
+    <string name="status_off">Schutz ist AUS</string>
+    <string name="status_off_hint">PreBlock kann nichts blockieren, bis du es aktivierst.</string>
+    <string name="turn_on">Schutz aktivieren</string>
+    <string name="turn_on_first">Aktiviere zuerst den Schutz.</string>
+    <string name="find_in_settings">Suche PreBlock in der Liste und aktiviere es.</string>
+
+    <string name="disclosure_title">Warum PreBlock die Bedienungshilfe benötigt</string>
+    <string name="disclosure_body">PreBlock nutzt die Bedienungshilfe (Accessibility), um zu erkennen, welche App oder Seite gerade auf deinem Bildschirm angezeigt wird.\n\nDie Funktion wird ausschließlich genutzt, um:\n• das Öffnen der von dir blockierten Apps zu verhindern\n• zu verhindern, dass du sie im Play Store findest und installierst\n• das Öffnen ihrer Websites in deinem Browser zu verhindern\n• zu verhindern, dass PreBlock deaktiviert wird, solange deine Sperre oder PIN aktiv ist\n\nPreBlock erfasst, speichert oder teilt nichts von dem, was du siehst oder eingibst. Die App hat keinen Internetzugriff, daher verlässt nichts dein Smartphone.</string>
+    <string name="agree">Zustimmen</string>
+    <string name="decline">Ablehnen</string>
+
+    <string name="blocked_apps">Blockierte Apps</string>
+    <string name="empty_list">Noch nichts blockiert. Füge unten eine App hinzu.</string>
+    <string name="add_popular">+ Beliebte App hinzufügen</string>
+    <string name="add_installed">+ App von diesem Smartphone hinzufügen</string>
+    <string name="add_by_name">+ Beliebige App per Name hinzufügen</string>
+    <string name="add_by_name_help">Gib den Namen der App so ein, wie er im Play Store angezeigt wird. PreBlock blockiert sie im Play Store und auch, falls sie installiert wird.</string>
+    <string name="add">Hinzufügen</string>
+    <string name="already_added">Diese App ist bereits blockiert.</string>
+    <string name="remove">Entfernen</string>
+    <string name="locked_short">Gesperrt</string>
+    <string name="locked_cant_remove">Gesperrt bis %1$s.</string>
+
+    <string name="lock_title">Verpflichtungssperre</string>
+    <string name="lock_none">Sperre einige oder alle deiner Apps für ein paar Stunden oder Tage. Bis die Zeit abläuft, kann niemand, nicht einmal du, sie entfernen oder PreBlock deaktivieren.</string>
+    <string name="lock_active">Gesperrt bis %1$s. Bis dahin kann nichts entfernt und PreBlock nicht deaktiviert werden.</string>
+    <string name="lock_button">Meine Liste sperren</string>
+    <string name="lock_pick">Wie lange sperren?</string>
+    <string name="lock_confirm_title">Bist du sicher?</string>
+    <string name="lock_confirm_body">%1$s lang kannst du keine Apps entfernen, den Schutz nicht deaktivieren und PreBlock nicht deinstallieren. Das lässt sich nicht rückgängig machen.</string>
+
+    <string name="pin_title">PIN</string>
+    <string name="pin_off">Lege eine PIN fest, damit niemand ohne sie Apps entfernen oder PreBlock deinstallieren kann. Praktisch, wenn ein Freund oder ein Elternteil die PIN verwahrt.</string>
+    <string name="pin_on">Eine PIN ist festgelegt. Du brauchst sie, um Apps zu entfernen oder den Schutz zu pausieren.</string>
+    <string name="pin_set">PIN festlegen</string>
+    <string name="pin_change">PIN ändern</string>
+    <string name="pin_enter">PIN eingeben</string>
+    <string name="pin_new">Neue PIN wählen</string>
+    <string name="pin_wrong">Falsche PIN.</string>
+    <string name="pin_short">Die PIN muss mindestens 4 Ziffern haben.</string>
+    <string name="pin_saved">PIN gespeichert.</string>
+    <string name="pause_protection">Schutz für 5 Minuten pausieren (zum Deinstallieren)</string>
+    <string name="pause_done">Der Schutz ist für 5 Minuten pausiert. Du kannst PreBlock jetzt deaktivieren oder deinstallieren.</string>
+
+    <string name="blocked_title_app">%1$s ist blockiert</string>
+    <string name="blocked_title_install">Die Installation von %1$s ist blockiert</string>
+    <string name="blocked_title_site">%1$s ist blockiert</string>
+    <string name="blocked_title_protect">%1$s ist geschützt</string>
+    <string name="blocked_sub">Du hast dich entschieden, dies zu blockieren. Bleib stark.</string>
+    <string name="blocked_sub_protect">Die Einstellungen von PreBlock sind gesperrt. Um es zu deaktivieren, öffne PreBlock und pausiere den Schutz mit deiner PIN.</string>
+
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+
+    <string name="service_description">PreBlock blockiert die von dir gewählten Apps: Es verhindert, dass sie geöffnet oder aus dem Play Store installiert werden und dass ihre Websites geöffnet werden. Es werden keine Daten erfasst oder geteilt.</string>
+
+    <plurals name="clean_days">
+        <item quantity="one">Seit %d Tag blockiert</item>
+        <item quantity="other">Seit %d Tagen blockiert</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+
+    <!-- New design -->
+    <string name="pill_on">Schutz ist aktiv</string>
+    <string name="pill_off">Schutz ist aus · Zum Aktivieren tippen</string>
+    <string name="stat_stopped">Verhinderte\nVersuche</string>
+    <string name="stat_apps">Blockierte\nApps</string>
+    <string name="stat_streak">Beste Serie\n(Tage)</string>
+    <string name="tip_label">Tipp des Tages</string>
+    <string name="tip_next">Nächster Tipp →</string>
+    <string name="chip_popular">＋ Beliebte Apps</string>
+    <string name="chip_installed">＋ Von diesem Smartphone</string>
+    <string name="chip_name">＋ Per Name</string>
+    <string name="empty_title">Noch nichts blockiert</string>
+    <string name="empty_body">Füge die Apps hinzu, die dir Zeit rauben. Dein zukünftiges Ich wird es dir danken.</string>
+    <string name="blocked_today">Heute blockiert</string>
+    <plurals name="days_strong">
+        <item quantity="one">Seit %d Tag standhaft</item>
+        <item quantity="other">Seit %d Tagen standhaft</item>
+    </plurals>
+    <string name="lock_card_title">Verpflichtungssperre</string>
+    <string name="lock_left">Noch %1$d T %2$d Std</string>
+    <string name="lock_until">Bis %1$s</string>
+    <string name="pin_card_title">PIN</string>
+    <string name="footer">Blockiere Ablenkungen. Entfalte deinen Tag.</string>
+    <string name="back_to_day">Zurück zu meinem Tag</string>
+    <string name="protect_headline">PreBlock schützt sich selbst</string>
+    <string name="without_today">Tag eins ohne %1$s. Weiter so!</string>
+    <plurals name="days_without">
+        <item quantity="one">%1$d Tag ohne %2$s</item>
+        <item quantity="other">%1$d Tage ohne %2$s</item>
+    </plurals>
+
+    <string-array name="blocked_headlines">
+        <item>Heute nicht.</item>
+        <item>Netter Versuch!</item>
+        <item>Du bist stärker als das Scrollen.</item>
+        <item>Dein zukünftiges Ich sagt danke.</item>
+        <item>Wendung: Du hast dich für dich entschieden.</item>
+        <item>Aufmerksamkeit gerettet.</item>
+        <item>Der Drang geht vorbei. Du verpasst nichts.</item>
+    </string-array>
+
+    <string-array name="tips">
+        <item>Kein Smartphone im Bett|Lade es außerhalb des Schlafzimmers und nutze einen einfachen Wecker. So gehören die ersten und letzten Minuten deines Tages dir.</item>
+        <item>Probiere die 10-Minuten-Regel|Wenn du den Drang zum Scrollen spürst, warte 10 Minuten. Der Drang steigt und ebbt ab wie eine Welle.</item>
+        <item>Erkenne den Auslöser|Gelangweilt, gestresst, schiebst du eine Aufgabe auf? Zu bemerken, warum du zum Smartphone greifst, ist der erste Schritt zur Veränderung.</item>
+        <item>Unnötige Benachrichtigungen stummschalten|Lass nur Benachrichtigungen von echten Menschen zu. Jedes Abzeichen und jedes Vibrieren ist eine Einladung zum Scrollen.</item>
+        <item>Räume deinen Startbildschirm auf|Verschiebe verlockende Apps in einen Ordner auf der letzten Seite. Ein paar zusätzliche Fingertipps durchbrechen die automatische Gewohnheit.</item>
+        <item>Ersetzen statt nur entfernen|Wähle einen kleinen Ersatz für die Scrollzeit: einen kurzen Spaziergang, ein Glas Wasser, eine Seite in einem Buch.</item>
+        <item>Entscheide vor dem Entsperren|Sag dir, wofür du das Smartphone in die Hand nimmst. Erledige genau das und leg es dann weg.</item>
+        <item>Nutze Graustufen|Ein Schwarz-Weiß-Bildschirm macht bunte Feeds viel weniger verlockend. Probiere es in den Bedienungshilfen oder den Einstellungen zum digitalen Wohlbefinden.</item>
+        <item>Mahlzeiten ohne Smartphone|Lass das Smartphone beim Essen in einem anderen Raum. Essen und Gespräche sind mit voller Aufmerksamkeit schöner.</item>
+        <item>Gewinne die erste Stunde|Verzichte in den ersten 30 bis 60 Minuten nach dem Aufwachen auf Feeds. Beginne den Tag mit deinen eigenen Plänen.</item>
+        <item>Schau dir die echte Zahl an|Prüfe einmal deine wöchentliche Bildschirmzeit. Die tatsächlichen Stunden zu sehen, ist oft Motivation genug.</item>
+        <item>Erzähle es einem Freund|Teile dein Ziel und lass einen Freund deine PreBlock-PIN verwahren. Verantwortung hilft, Gewohnheiten zu festigen.</item>
+        <item>Bildschirme aus vor dem Schlafen|Hör 30 bis 60 Minuten vor dem Schlafengehen auf zu scrollen. Endlose, helle Feeds erschweren das Abschalten.</item>
+        <item>Zähle deine Erfolge|Jeder Drang, dem du widerstehst, trainiert deine Selbstkontrolle. Zähle die Erfolge, nicht die Ausrutscher.</item>
+        <item>Mach die gute Wahl einfach|Halte ein Buch, ein Notizbuch oder ein Hobby griffbereit, damit die bessere Option auch die einfachste ist.</item>
+        <item>Feeds haben kein Ende|Endloses Scrollen hat keinen Haltepunkt, also setze deinen eigenen: Stelle einen Timer, bevor du eine App öffnest.</item>
+        <item>Langweile dich bewusst|Warte in der Schlange ohne dein Smartphone. In der Langeweile kehren Ruhe und neue Ideen zurück.</item>
+        <item>Gib dem Scrollen ein Zeitfenster|Wenn du soziale Medien nutzen willst, gib ihnen ein festes Zeitfenster, etwa 20 Minuten nach dem Abendessen, nicht den ganzen Tag.</item>
+        <item>Gönne deinen Augen eine Pause|Schau alle 20 Minuten Bildschirmzeit für 20 Sekunden auf etwas, das etwa 6 Meter entfernt ist.</item>
+        <item>Ausgerutscht? Neu starten, nicht aufgeben|Ein Ausrutscher löscht deinen Fortschritt nicht. Blockiere die App erneut und mach weiter.</item>
+    </string-array>
+
+    <!-- Pop-ups and logo -->
+    <string name="badges_earned">%1$d/%2$d</string>
+    <string name="got_it">Verstanden</string>
+    <string name="sheet_apps_title">Deine blockierten Apps</string>
+    <string name="sheet_apps_sub">Alles, was PreBlock gerade von dir fernhält.</string>
+    <string name="sheet_attempts_title">Verhinderte Versuche</string>
+    <plurals name="attempts_total">
+        <item quantity="one">PreBlock hat dir %d Mal den Rücken gestärkt.</item>
+        <item quantity="other">PreBlock hat dir %d Mal den Rücken gestärkt.</item>
+    </plurals>
+    <string name="attempts_empty">Noch nichts verhindert. Wenn PreBlock etwas blockiert, erscheint es hier.</string>
+    <string name="sheet_by_app">Nach App</string>
+    <string name="sheet_recent">Zuletzt</string>
+    <plurals name="times">
+        <item quantity="one">%d Mal verhindert</item>
+        <item quantity="other">%d Mal verhindert</item>
+    </plurals>
+    <string name="kind_install">Play Store</string>
+    <string name="kind_app">App geöffnet</string>
+    <string name="kind_site">Website</string>
+    <string name="kind_protect">Versuch, PreBlock zu deaktivieren</string>
+    <string name="sheet_streak_title">Serien und Abzeichen</string>
+    <string name="sheet_streak_sub">Jeder Tag, an dem eine App blockiert bleibt, zählt. Schalte bei jedem Meilenstein ein Abzeichen frei.</string>
+    <string name="badges_title">Abzeichen</string>
+    <string name="sheet_streaks">Deine Serien</string>
+    <string name="all_badges">Alle Abzeichen freigeschaltet!</string>
+    <plurals name="next_badge">
+        <item quantity="one">Noch %2$d Tag bis zum %1$d-Tage-Abzeichen</item>
+        <item quantity="other">Noch %2$d Tage bis zum %1$d-Tage-Abzeichen</item>
+    </plurals>
+    <string-array name="logo_quotes">
+        <item>Kleine Erfolge summieren sich.</item>
+        <item>Du steuerst dein Smartphone, nicht umgekehrt.</item>
+        <item>Weniger Scrollen, mehr Momente.</item>
+        <item>Deine Konzentration ist eine Superkraft.</item>
+        <item>Aus Langeweile entstehen gute Ideen.</item>
+        <item>Schau auf. Das Leben passiert jetzt.</item>
+        <item>Fortschritt statt Perfektion.</item>
+        <item>Jeder Drang, dem du widerstehst, macht den nächsten leichter.</item>
+    </string-array>
+
+    <!-- Locks -->
+    <string name="lock_done_title">Sperre beendet</string>
+    <string name="lock_done_body">Deine Sperre ist am %1$s abgelaufen. Diese Apps sind weiterhin blockiert, und du kannst sie jetzt wieder entfernen, wenn du möchtest.</string>
+    <string name="remove_title">%1$s entfernen?</string>
+    <string name="remove_body">Die App wird dann im Play Store, als App und im Web nicht mehr blockiert.</string>
+    <string name="keep_blocked">Blockiert lassen</string>
+
+    <!-- Language and PIN pop-up -->
+    <string name="pin_enter_sub">Gib die PIN ein, die du für PreBlock festgelegt hast.</string>
+    <string name="pin_new_sub">4 bis 8 Ziffern. Gib sie einem Freund für zusätzlichen Schutz.</string>
+    <string name="pin_try_again">Falsche PIN. Versuche es erneut.</string>
+
+    <!-- Per-app locks -->
+    <string name="lock_left_full">Noch %1$d T %2$02d Std %3$02d Min %4$02d Sek</string>
+    <string name="lock_left_h">Noch %1$d Std %2$02d Min %3$02d Sek</string>
+    <string name="lock_left_m">Noch %1$d Min %2$02d Sek</string>
+    <string name="lock_left_s">Noch %1$d Sek</string>
+    <string name="locks_title">Verpflichtungssperren</string>
+    <string name="lock_more">Weitere Apps sperren</string>
+    <string name="lock_this_app">Diese App sperren</string>
+    <string name="lock_choose_apps">Welche Apps möchtest du sperren?</string>
+    <string name="next">Weiter</string>
+    <plurals name="hours">
+        <item quantity="one">%d Stunde</item>
+        <item quantity="other">%d Stunden</item>
+    </plurals>
+
+    <!-- Installed anyway -->
+    <string name="installed_headline">Da ist etwas durchgerutscht. Lass uns das beheben.</string>
+    <string name="installed_sub">%1$s wurde gerade installiert, steht aber auf deiner Blockierliste.</string>
+    <string name="uninstall_now">%1$s deinstallieren</string>
+    <string name="later">Später</string>
+
+    <!-- Settings and lock reminders -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_sub">Passe PreBlock an deine Bedürfnisse an.</string>
+    <string name="save">Speichern</string>
+    <string name="settings_saved">Einstellungen gespeichert.</string>
+    <string name="set_general">Allgemein</string>
+    <string name="set_language">Sprache</string>
+    <string name="set_notify">Sperr-Erinnerungen</string>
+    <string name="set_notify_sub">Erhalte eine Benachrichtigung, wenn die Sperre einer App endet.</string>
+    <string name="set_protection">Schutz</string>
+    <string name="set_accessibility">Bedienungshilfe</string>
+    <string name="set_accessibility_off">Aus · Zum Aktivieren tippen</string>
+    <string name="set_pin_none">Noch keine PIN. Jeder kann Apps entfernen.</string>
+    <string name="set_data">Deine Daten</string>
+    <string name="set_reset">Statistiken zurücksetzen</string>
+    <string name="set_reset_sub">Verhinderte Versuche und Verlauf löschen. Deine blockierten Apps bleiben erhalten.</string>
+    <string name="set_reset_confirm">Dadurch werden dein Versuchszähler und der Verlauf gelöscht. Deine blockierten Apps und Sperren bleiben unverändert.</string>
+    <string name="set_reset_done">Statistiken gelöscht.</string>
+    <string name="reset">Zurücksetzen</string>
+    <string name="set_about">Über die App</string>
+    <string name="set_about_body">Nichts von dem, was du tust, verlässt dein Smartphone. PreBlock ist mit keiner der Apps verbunden, die es blockieren kann.</string>
+    <string name="notif_channel">Sperr-Erinnerungen</string>
+    <string name="notif_one_title">%1$s ist entsperrt</string>
+    <string name="notif_one_body">Deine Sperre ist abgelaufen. Die App ist weiterhin blockiert, und du kannst sie jetzt entfernen, wenn du möchtest.</string>
+    <plurals name="notif_many_title">
+        <item quantity="one">%d App ist entsperrt</item>
+        <item quantity="other">%d Apps sind entsperrt</item>
+    </plurals>
+    <string name="notif_many_body">Die Sperren für %1$s sind abgelaufen. Sie sind weiterhin blockiert.</string>
+
+    <!-- Blocked vs locked -->
+    <plurals name="locked_count">
+        <item quantity="one">%d gesperrt</item>
+        <item quantity="other">%d gesperrt</item>
+    </plurals>
+</resources>

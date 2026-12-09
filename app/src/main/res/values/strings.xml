@@ -182,7 +182,6 @@
     <string name="keep_blocked">Keep it blocked</string>
 
     <!-- Language and PIN pop-up -->
-    <string name="lang_switch">العربية</string>
     <string name="pin_enter_sub">Type the PIN you set for PreBlock.</string>
     <string name="pin_new_sub">4 to 8 digits. Give it to a friend for extra protection.</string>
     <string name="pin_try_again">Wrong PIN. Try again.</string>
@@ -211,10 +210,10 @@
     <!-- Settings and lock reminders -->
     <string name="settings_title">Settings</string>
     <string name="settings_sub">Make PreBlock work your way.</string>
+    <string name="save">Save</string>
+    <string name="settings_saved">Settings saved.</string>
     <string name="set_general">General</string>
     <string name="set_language">Language</string>
-    <string name="lang_name_en">English</string>
-    <string name="lang_name_ar">العربية</string>
     <string name="set_notify">Lock reminders</string>
     <string name="set_notify_sub">Get a notification when an app\'s lock ends.</string>
     <string name="set_protection">Protection</string>
@@ -237,4 +236,10 @@
         <item quantity="other">%d apps are unlocked</item>
     </plurals>
     <string name="notif_many_body">Locks ended for %1$s. They\'re still blocked.</string>
+
+    <!-- Blocked vs locked -->
+    <plurals name="locked_count">
+        <item quantity="one">%d locked</item>
+        <item quantity="other">%d locked</item>
+    </plurals>
 </resources>

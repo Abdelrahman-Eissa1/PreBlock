@@ -209,7 +209,6 @@
     <string name="keep_blocked">إبقاؤه محجوبًا</string>
 
     <!-- Language and PIN pop-up -->
-    <string name="lang_switch">English</string>
     <string name="pin_enter_sub">أدخل الرقم السري الذي عيّنته لـ PreBlock.</string>
     <string name="pin_new_sub">من 4 إلى 8 أرقام. أعطه لصديق للحصول على حماية إضافية.</string>
     <string name="pin_try_again">الرقم السري غير صحيح. حاول مرة أخرى.</string>
@@ -242,10 +241,10 @@
     <!-- Settings and lock reminders -->
     <string name="settings_title">الإعدادات</string>
     <string name="settings_sub">اجعل PreBlock يعمل بالطريقة التي تناسبك.</string>
+    <string name="save">حفظ</string>
+    <string name="settings_saved">تم حفظ الإعدادات.</string>
     <string name="set_general">عام</string>
     <string name="set_language">اللغة</string>
-    <string name="lang_name_en">English</string>
-    <string name="lang_name_ar">العربية</string>
     <string name="set_notify">تذكيرات القفل</string>
     <string name="set_notify_sub">تلقَّ إشعارًا عند انتهاء قفل أي تطبيق.</string>
     <string name="set_protection">الحماية</string>
@@ -272,4 +271,14 @@
         <item quantity="other">تم فتح قفل %d تطبيق</item>
     </plurals>
     <string name="notif_many_body">انتهت الأقفال لكل من: %1$s. لا تزال محجوبة.</string>
+
+    <!-- Blocked vs locked -->
+    <plurals name="locked_count">
+        <item quantity="zero">%d مقفل</item>
+        <item quantity="one">واحد مقفل</item>
+        <item quantity="two">اثنان مقفلان</item>
+        <item quantity="few">%d مقفلة</item>
+        <item quantity="many">%d مقفلًا</item>
+        <item quantity="other">%d مقفل</item>
+    </plurals>
 </resources>

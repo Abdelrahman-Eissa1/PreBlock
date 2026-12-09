@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PreBlock mark: a "p" whose round part is a no-entry sign and whose stem is a download arrow -->
+<!-- PreBlock mark: a "p" whose round part is a no-entry sign and whose stem is a straight stem -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -10,12 +10,12 @@
         android:pivotY="54"
         android:scaleX="0.85"
         android:scaleY="0.85"
-        android:translateX="-0.25"
-        android:translateY="0.75">
-        <!-- stem and arrow -->
+        android:translateX="-3.4"
+        android:translateY="3.19">
+        <!-- stem -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M38.5,22.5 L45.5,22.5 L45.5,72 L38.5,72 Z M31,70 L53,70 L42,84 Z" />
+            android:pathData="M38.5,22.5 L45.5,22.5 L45.5,78 L38.5,78 Z" />
         <!-- ring -->
         <path
             android:fillColor="#00000000"

@@ -209,7 +209,7 @@ class MainActivity : AppCompatActivity() {
         }, LinearLayout.LayoutParams(dp(40), dp(40)))
         topRow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         topRow.addView(TextView(this).apply {
-            text = getString(R.string.lang_switch)
+            text = languageName(currentLanguage()) + "  ▾"
             textSize = 13.5f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
@@ -218,7 +218,7 @@ class MainActivity : AppCompatActivity() {
             isClickable = true
             setOnClickListener {
                 bounce(this)
-                switchLanguage()
+                pickLanguage(currentLanguage()) { applyLanguage(it) }
             }
         })
         box.addView(topRow, LinearLayout.LayoutParams(match, wrap))
@@ -285,10 +285,34 @@ class MainActivity : AppCompatActivity() {
         return pill
     }
 
-    /** Switches between English and Arabic inside the app (the screen reloads in the new language). */
-    private fun switchLanguage() {
-        val arabic = resources.configuration.locales[0].language == "ar"
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(if (arabic) "en" else "ar"))
+    /** Languages PreBlock offers, each shown in its own language. */
+    private val languages = listOf("en" to "English", "de" to "Deutsch", "ar" to "العربية")
+
+    private fun currentLanguage(): String {
+        val lang = resources.configuration.locales[0].language
+        return if (languages.any { it.first == lang }) lang else "en"
+    }
+
+    private fun languageName(tag: String) = languages.firstOrNull { it.first == tag }?.second ?: "English"
+
+    /** Switches the app's language (the screen reloads in the new language). */
+    private fun applyLanguage(tag: String) {
+        if (tag != currentLanguage()) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+        }
+    }
+
+    /** A list of languages with the current one ticked. */
+    private fun pickLanguage(selected: String, onPick: (String) -> Unit) {
+        val index = languages.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.set_language)
+            .setSingleChoiceItems(languages.map { it.second }.toTypedArray(), index) { d, i ->
+                d.dismiss()
+                onPick(languages[i].first)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /** Three stat cards that count up: attempts stopped, apps blocked, best streak. */
@@ -331,7 +355,23 @@ class MainActivity : AppCompatActivity() {
                 setTextColor(Palette.MUTED)
                 gravity = Gravity.CENTER
             })
-            row.addView(card, LinearLayout.LayoutParams(0, wrap, 1f).apply { if (i > 0) marginStart = dp(10) })
+            // "Blocked" = every app in the list; "locked" = also can't be removed for now
+            val lockedNow = targets.count { it.isLocked() }
+            if (i == 1 && lockedNow > 0) {
+                card.addView(TextView(this).apply {
+                    text = resources.getQuantityString(R.plurals.locked_count, lockedNow, lockedNow)
+                    textSize = 12f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Palette.RED)
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(3), dp(8), dp(3))
+                    background = roundRect(Palette.BLUSH, dpf(10f))
+                }, LinearLayout.LayoutParams(wrap, wrap).apply {
+                    topMargin = dp(6)
+                    gravity = Gravity.CENTER_HORIZONTAL
+                })
+            }
+            row.addView(card, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { if (i > 0) marginStart = dp(10) })
             countUp(num, value)
         }
         return row
@@ -840,7 +880,12 @@ class MainActivity : AppCompatActivity() {
     // ---------------- Pop-up sheets for the stat cards ----------------
 
     /** A bottom sheet that slides up: handle, emoji + title, subtitle, then rows filled by [fill]. */
-    private fun sheet(title: String, subtitle: String, fill: (LinearLayout) -> Unit): Dialog {
+    private fun sheet(
+        title: String,
+        subtitle: String,
+        footer: ((LinearLayout, Dialog) -> Unit)? = null,
+        fill: (LinearLayout) -> Unit
+    ): Dialog {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val r = dpf(28f)
@@ -896,8 +941,12 @@ class MainActivity : AppCompatActivity() {
         val h = if (list.measuredHeight > maxHeight) maxHeight else wrap
         panel.addView(scroll, LinearLayout.LayoutParams(match, h))
 
-        panel.addView(pillButton(getString(R.string.got_it), filled = true) { dialog.dismiss() },
-            LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
+        if (footer != null) {
+            footer(panel, dialog)
+        } else {
+            panel.addView(pillButton(getString(R.string.got_it), filled = true) { dialog.dismiss() },
+                LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(panel) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -1198,6 +1247,7 @@ class MainActivity : AppCompatActivity() {
         })
         if (subtitle != null) {
             col.addView(TextView(this).apply {
+                tag = "sub"
                 text = subtitle
                 textSize = 13.5f
                 setTextColor(Palette.MUTED)
@@ -1213,28 +1263,64 @@ class MainActivity : AppCompatActivity() {
         return row
     }
 
+    /**
+     * Settings. Language and reminders are only changed when you tap Save (Cancel or swiping
+     * down discards them). The other rows are actions that open their own step (PIN, reset...).
+     */
     private fun settingsSheet() {
-        val arabic = resources.configuration.locales[0].language == "ar"
         val on = isServiceEnabled()
         val hasPin = Store.hasPin(this)
         val locked = Store.isLocked(this)
+        var pendingLang = currentLanguage()
+        var pendingNotify = Store.notifyLocks(this)
+        var refreshSave: () -> Unit = {}
         var dialog: Dialog? = null
-        dialog = sheet(getString(R.string.settings_title), getString(R.string.settings_sub)) { list ->
+
+        dialog = sheet(
+            getString(R.string.settings_title), getString(R.string.settings_sub),
+            footer = { panel, d ->
+                val save = pillButton(getString(R.string.save), filled = true) {
+                    Store.setNotifyLocks(this, pendingNotify)
+                    if (pendingNotify) askNotificationPermission()
+                    d.dismiss()
+                    toast(getString(R.string.settings_saved))
+                    applyLanguage(pendingLang)
+                }
+                panel.addView(save, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
+                panel.addView(TextView(this).apply {
+                    text = getString(R.string.cancel)
+                    textSize = 15f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(Palette.MUTED)
+                    gravity = Gravity.CENTER
+                    setPadding(dp(16), dp(14), dp(16), dp(2))
+                    isClickable = true
+                    setOnClickListener { d.dismiss() }
+                }, LinearLayout.LayoutParams(match, wrap))
+                refreshSave = {
+                    val changed = pendingLang != currentLanguage() || pendingNotify != Store.notifyLocks(this)
+                    save.isEnabled = changed
+                    save.alpha = if (changed) 1f else 0.4f
+                }
+                refreshSave()
+            }
+        ) { list ->
             // General
             smallTitle(list, getString(R.string.set_general))
-            addRow(list, settingRow(
-                getString(R.string.set_language),
-                getString(if (arabic) R.string.lang_name_ar else R.string.lang_name_en),
-                chevron()
-            ) {
-                dialog?.dismiss()
-                switchLanguage()
-            })
+            lateinit var langRow: View
+            langRow = settingRow(getString(R.string.set_language), languageName(pendingLang), chevron()) {
+                pickLanguage(pendingLang) { tag ->
+                    pendingLang = tag
+                    langRow.findViewWithTag<TextView>("sub")?.text = languageName(tag)
+                    refreshSave()
+                }
+            }
+            addRow(list, langRow)
             val notifySwitch = SwitchCompat(this).apply {
-                isChecked = Store.notifyLocks(this@MainActivity)
+                isChecked = pendingNotify
                 setOnCheckedChangeListener { _, checked ->
-                    Store.setNotifyLocks(this@MainActivity, checked)
-                    if (checked) askNotificationPermission()
+                    pendingNotify = checked
+                    refreshSave()
                 }
             }
             addRow(list, settingRow(

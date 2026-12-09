@@ -7,7 +7,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -100,8 +99,7 @@ fun Context.pillButton(text: String, filled: Boolean, onClick: () -> Unit): Text
     }
 
 /**
- * The PreBlock mark, animated: a "p" whose round part is a no-entry sign and whose stem is a
- * download arrow, with a slowly turning dashed ring and a soft breathing glow behind it.
+ * The PreBlock mark, animated: a "p" whose round part is a no-entry sign, with a slowly turning dashed ring and a soft breathing glow behind it.
  */
 class MarkView(context: Context, private val markColor: Int = Color.WHITE) : View(context) {
 
@@ -122,13 +120,6 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
-    private val arrow = Path().apply {
-        moveTo(31f, 70f)
-        lineTo(53f, 70f)
-        lineTo(42f, 84f)
-        close()
-    }
-
     private val ringBox = android.graphics.RectF(42f, 26f, 74f, 58f)
 
     /** -1 when idle; 0..1 while the "block" story plays after a tap. */
@@ -149,8 +140,8 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
     }
 
     /**
-     * Plays the logo's story: the download arrow drops as if something is being installed,
-     * the circle draws itself around it, and the slash strikes through to block it.
+     * Plays the logo's story: the stem dips, the circle draws itself,
+     * and the slash strikes through from top to bottom.
      * [onBlocked] runs at the moment the slash lands.
      */
     fun playStory(onBlocked: () -> Unit) {
@@ -213,15 +204,14 @@ class MarkView(context: Context, private val markColor: Int = Color.WHITE) : Vie
         canvas.save()
         canvas.translate(cx, cy)
         canvas.scale(s * 0.72f, s * 0.72f)
-        canvas.translate(-54.25f, -53.25f)
+        canvas.translate(-58f, -50.25f)
 
         val p = story
-        // 1. The download arrow pushes down (as if installing) and springs back
-        val drop = if (p >= 0f) (sin(seg(p, 0f, 0.42f) * PI) * 8.0).toFloat() else 0f
+        // 1. The stem of the "p" dips down and springs back
+        val drop = if (p >= 0f) (sin(seg(p, 0f, 0.42f) * PI) * 5.0).toFloat() else 0f
         canvas.save()
         canvas.translate(0f, drop)
-        canvas.drawRect(38.5f, 22.5f, 45.5f, 72f, fill)
-        canvas.drawPath(arrow, fill)
+        canvas.drawRect(38.5f, 22.5f, 45.5f, 78f, fill)
         canvas.restore()
 
         // 2. The circle draws itself around it
