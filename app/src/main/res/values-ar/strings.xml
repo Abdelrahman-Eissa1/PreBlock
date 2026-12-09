@@ -151,8 +151,9 @@
     <!-- Pop-ups and logo -->
     <string name="badges_earned">%1$d/%2$d</string>
     <string name="got_it">حسنًا</string>
-    <string name="sheet_apps_title">تطبيقاتك المحجوبة</string>
-    <string name="sheet_apps_sub">كل ما يُبعده PreBlock عنك الآن.</string>
+    <string name="sheet_apps_title">التطبيقات المحجوبة الآن</string>
+    <string name="sheet_apps_sub">هذه التطبيقات مقفلة ولا يمكن إزالتها حتى ينتهي وقتها.</string>
+    <string name="sheet_apps_empty">لا يوجد تطبيق مقفل الآن. اقفل تطبيقًا لحجبه لمدة محددة.</string>
     <string name="sheet_attempts_title">محاولات تم منعها</string>
     <plurals name="attempts_total">
         <item quantity="zero">لم يمنع PreBlock أي محاولة بعد.</item>
@@ -272,13 +273,4 @@
     </plurals>
     <string name="notif_many_body">انتهت الأقفال لكل من: %1$s. لا تزال محجوبة.</string>
 
-    <!-- Blocked vs locked -->
-    <plurals name="locked_count">
-        <item quantity="zero">%d مقفل</item>
-        <item quantity="one">واحد مقفل</item>
-        <item quantity="two">اثنان مقفلان</item>
-        <item quantity="few">%d مقفلة</item>
-        <item quantity="many">%d مقفلًا</item>
-        <item quantity="other">%d مقفل</item>
-    </plurals>
 </resources>

@@ -32,7 +32,7 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Self-protection**: blocks the app's own settings and uninstall pages while the lock or PIN is on.
 - **Progress and stats**: animated counters for attempts stopped, apps blocked and best streak, plus a "days strong" streak on every app.
 - **Tappable stats**: each stat card opens a bottom sheet you can swipe down to close: blocked apps with streaks, attempts stopped per app with a recent history, and streak medals (1 to 100 days) with progress to the next one.
-- **Logo story**: tap the logo and it presses in, the stem dips, the circle draws itself, the slash strikes through from top to bottom, and a shockwave pulses out, then a motivational line appears.
+- **Logo story**: tap the logo and it presses in, the stem dips, the bowl of the P draws itself, the slash strikes through from top to bottom, and a shockwave pulses out, then a motivational line appears.
 - **Lock states**: a red closed lock while the commitment lock runs, a grey open lock otherwise; when a lock ends, its apps move to a "Lock finished" list.
 - **Daily habit tips**: 20 practical tips on doom scrolling, phone habits and focus, one per day in an animated card, and a random one on the blocked screen.
 - **Silent blocking in the Play Store**: a plain cover in the store's own colour hides the blocked app instantly, with no message.
@@ -81,7 +81,7 @@ Design decisions:
 
 ## Brand and launch materials
 
-- [`docs/brand/`](docs/brand): logo, app icon and Play Store feature graphic. The mark is a "p" whose round part is a no-entry sign.
+- [`docs/brand/`](docs/brand): logo, app icon and Play Store feature graphic. The mark is a capital "P" with a no-entry slash in its bowl.
 - [`docs/privacy-policy.html`](docs/privacy-policy.html): privacy policy in English and Arabic.
 
 <p align="center">

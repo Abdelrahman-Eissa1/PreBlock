@@ -321,7 +321,7 @@ class MainActivity : AppCompatActivity() {
         val best = targets.maxOfOrNull { daysSince(it.addedAt) } ?: 0
         val items = listOf(
             Triple(Store.blockCount(this), R.string.stat_stopped, Palette.RED),
-            Triple(targets.size, R.string.stat_apps, Palette.CRIMSON),
+            Triple(targets.count { it.isLocked() }, R.string.stat_apps, Palette.CRIMSON),
             Triple(best, R.string.stat_streak, Palette.WINE)
         )
         items.forEachIndexed { i, (value, label, color) ->
@@ -355,22 +355,6 @@ class MainActivity : AppCompatActivity() {
                 setTextColor(Palette.MUTED)
                 gravity = Gravity.CENTER
             })
-            // "Blocked" = every app in the list; "locked" = also can't be removed for now
-            val lockedNow = targets.count { it.isLocked() }
-            if (i == 1 && lockedNow > 0) {
-                card.addView(TextView(this).apply {
-                    text = resources.getQuantityString(R.plurals.locked_count, lockedNow, lockedNow)
-                    textSize = 12f
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(Palette.RED)
-                    gravity = Gravity.CENTER
-                    setPadding(dp(8), dp(3), dp(8), dp(3))
-                    background = roundRect(Palette.BLUSH, dpf(10f))
-                }, LinearLayout.LayoutParams(wrap, wrap).apply {
-                    topMargin = dp(6)
-                    gravity = Gravity.CENTER_HORIZONTAL
-                })
-            }
             row.addView(card, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { if (i > 0) marginStart = dp(10) })
             countUp(num, value)
         }
@@ -1075,15 +1059,16 @@ class MainActivity : AppCompatActivity() {
         if (days == 0) getString(R.string.blocked_today)
         else resources.getQuantityString(R.plurals.days_strong, days, days)
 
-    /** "Apps blocked" card → the list of blocked apps. */
+    /** "Apps blocked" card → the apps locked right now, with the time left on each. */
     private fun appsSheet() {
-        val targets = Store.targets(this)
+        val now = System.currentTimeMillis()
+        val lockedNow = Store.targets(this).filter { it.isLocked(now) }.sortedBy { it.lockUntil }
         sheet(getString(R.string.sheet_apps_title), getString(R.string.sheet_apps_sub)) { list ->
-            if (targets.isEmpty()) emptyNote(list, getString(R.string.empty_body))
-            for (t in targets.sortedByDescending { daysSince(it.addedAt) }) {
+            if (lockedNow.isEmpty()) emptyNote(list, getString(R.string.sheet_apps_empty))
+            for (t in lockedNow) {
                 addRow(list, sheetRow(
                     t.name.take(1).uppercase(), avatarColor(t.name), t.name,
-                    streakText(daysSince(t.addedAt)), if (t.isLocked()) getString(R.string.locked_short) else null
+                    countdown(t.lockUntil - now), getString(R.string.locked_short)
                 ))
             }
         }

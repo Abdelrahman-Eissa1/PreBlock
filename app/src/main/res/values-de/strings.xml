@@ -135,8 +135,9 @@
     <!-- Pop-ups and logo -->
     <string name="badges_earned">%1$d/%2$d</string>
     <string name="got_it">Verstanden</string>
-    <string name="sheet_apps_title">Deine blockierten Apps</string>
-    <string name="sheet_apps_sub">Alles, was PreBlock gerade von dir fernhält.</string>
+    <string name="sheet_apps_title">Gerade blockierte Apps</string>
+    <string name="sheet_apps_sub">Diese Apps sind gesperrt und können erst nach Ablauf ihrer Zeit entfernt werden.</string>
+    <string name="sheet_apps_empty">Gerade ist keine App gesperrt. Sperre eine App, um sie für eine bestimmte Zeit zu blockieren.</string>
     <string name="sheet_attempts_title">Verhinderte Versuche</string>
     <plurals name="attempts_total">
         <item quantity="one">PreBlock hat dir %d Mal den Rücken gestärkt.</item>
@@ -236,9 +237,4 @@
     </plurals>
     <string name="notif_many_body">Die Sperren für %1$s sind abgelaufen. Sie sind weiterhin blockiert.</string>
 
-    <!-- Blocked vs locked -->
-    <plurals name="locked_count">
-        <item quantity="one">%d gesperrt</item>
-        <item quantity="other">%d gesperrt</item>
-    </plurals>
 </resources>

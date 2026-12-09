@@ -10,20 +10,22 @@
         android:pivotY="54"
         android:scaleX="1.45"
         android:scaleY="1.45"
-        android:translateX="-5.8"
-        android:translateY="5.44">
+        android:translateX="-0.725"
+        android:translateY="4.35">
+        <!-- stem -->
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M38.5,22.5 L45.5,22.5 L45.5,78 L38.5,78 Z" />
+            android:pathData="M36,22 L43,22 L43,80 L36,80 Z" />
+        <!-- bowl of the P -->
         <path
-            android:fillColor="#00000000"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="7"
-            android:pathData="M42,42 A16,16 0 1,1 74,42 A16,16 0 1,1 42,42" />
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M36,22 L56,22 A17,17 0 0,1 56,56 L36,56 Z M43,29 L43,49 L56,49 A10,10 0 0,0 56,29 Z" />
+        <!-- slash inside the bowl -->
         <path
             android:fillColor="#00000000"
             android:strokeColor="#FFFFFFFF"
             android:strokeWidth="5.5"
-            android:pathData="M46.96,53.04 L69.04,30.96" />
+            android:pathData="M63.07,31.93 L46,49" />
     </group>
 </vector>

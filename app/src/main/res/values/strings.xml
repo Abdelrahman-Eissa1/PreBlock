@@ -136,8 +136,9 @@
     <!-- Pop-ups and logo -->
     <string name="badges_earned">%1$d/%2$d</string>
     <string name="got_it">Got it</string>
-    <string name="sheet_apps_title">Your blocked apps</string>
-    <string name="sheet_apps_sub">Everything PreBlock is keeping away from you right now.</string>
+    <string name="sheet_apps_title">Apps blocked right now</string>
+    <string name="sheet_apps_sub">These apps are locked and can\'t be removed until their time runs out.</string>
+    <string name="sheet_apps_empty">No app is locked right now. Lock an app to block it for a set time.</string>
     <string name="sheet_attempts_title">Attempts stopped</string>
     <plurals name="attempts_total">
         <item quantity="one">PreBlock had your back %d time.</item>
@@ -237,9 +238,4 @@
     </plurals>
     <string name="notif_many_body">Locks ended for %1$s. They\'re still blocked.</string>
 
-    <!-- Blocked vs locked -->
-    <plurals name="locked_count">
-        <item quantity="one">%d locked</item>
-        <item quantity="other">%d locked</item>
-    </plurals>
 </resources>
