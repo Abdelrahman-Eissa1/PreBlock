@@ -247,7 +247,7 @@
     <string name="set_general">عام</string>
     <string name="set_language">اللغة</string>
     <string name="set_notify">تذكيرات القفل</string>
-    <string name="set_notify_sub">تلقَّ إشعارًا عند انتهاء قفل أي تطبيق.</string>
+    <string name="set_notify_sub">تلقَّ إشعارًا عند قفل أي تطبيق وعند انتهاء قفله.</string>
     <string name="set_protection">الحماية</string>
     <string name="set_accessibility">خدمة إمكانية الوصول</string>
     <string name="set_accessibility_off">متوقفة · اضغط للتفعيل</string>
@@ -273,4 +273,17 @@
     </plurals>
     <string name="notif_many_body">انتهت الأقفال لكل من: %1$s. لا تزال محجوبة.</string>
 
+
+    <!-- Locked notification -->
+    <string name="notif_locked_one_title">تم قفل %1$s</string>
+    <string name="notif_locked_one_body">مقفل حتى %1$s. لا يمكنك إزالته قبل ذلك.</string>
+    <plurals name="notif_locked_many_title">
+        <item quantity="zero">تم قفل %d تطبيق</item>
+        <item quantity="one">تم قفل تطبيق واحد</item>
+        <item quantity="two">تم قفل تطبيقين</item>
+        <item quantity="few">تم قفل %d تطبيقات</item>
+        <item quantity="many">تم قفل %d تطبيقًا</item>
+        <item quantity="other">تم قفل %d تطبيق</item>
+    </plurals>
+    <string name="notif_locked_many_body">%1$s مقفلة حتى %2$s.</string>
 </resources>

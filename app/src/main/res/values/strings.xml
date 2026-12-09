@@ -216,7 +216,7 @@
     <string name="set_general">General</string>
     <string name="set_language">Language</string>
     <string name="set_notify">Lock reminders</string>
-    <string name="set_notify_sub">Get a notification when an app\'s lock ends.</string>
+    <string name="set_notify_sub">Get a notification when an app is locked and when its lock ends.</string>
     <string name="set_protection">Protection</string>
     <string name="set_accessibility">Accessibility service</string>
     <string name="set_accessibility_off">Off · Tap to turn on</string>
@@ -238,4 +238,13 @@
     </plurals>
     <string name="notif_many_body">Locks ended for %1$s. They\'re still blocked.</string>
 
+
+    <!-- Locked notification -->
+    <string name="notif_locked_one_title">%1$s is locked</string>
+    <string name="notif_locked_one_body">Locked until %1$s. You can\'t remove it until then.</string>
+    <plurals name="notif_locked_many_title">
+        <item quantity="one">%d app is locked</item>
+        <item quantity="other">%d apps are locked</item>
+    </plurals>
+    <string name="notif_locked_many_body">%1$s are locked until %2$s.</string>
 </resources>

@@ -215,7 +215,7 @@
     <string name="set_general">Allgemein</string>
     <string name="set_language">Sprache</string>
     <string name="set_notify">Sperr-Erinnerungen</string>
-    <string name="set_notify_sub">Erhalte eine Benachrichtigung, wenn die Sperre einer App endet.</string>
+    <string name="set_notify_sub">Erhalte eine Benachrichtigung, wenn eine App gesperrt wird und wenn ihre Sperre endet.</string>
     <string name="set_protection">Schutz</string>
     <string name="set_accessibility">Bedienungshilfe</string>
     <string name="set_accessibility_off">Aus · Zum Aktivieren tippen</string>
@@ -237,4 +237,13 @@
     </plurals>
     <string name="notif_many_body">Die Sperren für %1$s sind abgelaufen. Sie sind weiterhin blockiert.</string>
 
+
+    <!-- Locked notification -->
+    <string name="notif_locked_one_title">%1$s ist gesperrt</string>
+    <string name="notif_locked_one_body">Gesperrt bis %1$s. Bis dahin kannst du die App nicht entfernen.</string>
+    <plurals name="notif_locked_many_title">
+        <item quantity="one">%d App ist gesperrt</item>
+        <item quantity="other">%d Apps sind gesperrt</item>
+    </plurals>
+    <string name="notif_locked_many_body">%1$s sind gesperrt bis %2$s.</string>
 </resources>

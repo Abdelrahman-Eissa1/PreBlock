@@ -75,6 +75,7 @@ class MainActivity : AppCompatActivity() {
             isVerticalScrollBarEnabled = false
         }
         setContentView(scroll)
+        if (Build.VERSION.SDK_INT >= 31 && savedInstanceState == null) holdLaunchScreen()
         // White status bar icons over the colourful header
         WindowCompat.getInsetsController(window, scroll).isAppearanceLightStatusBars = false
         ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
@@ -83,6 +84,26 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(bars.left, 0, bars.right, bars.bottom)
             hero?.let { it.setPadding(it.paddingLeft, dp(24) + topInset, it.paddingRight, it.paddingBottom) }
             insets
+        }
+    }
+
+    /**
+     * Android 12+: keeps the red launch screen up until its logo animation has played (~0.9 s),
+     * then fades it out into the app.
+     */
+    @android.annotation.TargetApi(31)
+    private fun holdLaunchScreen() {
+        val start = android.os.SystemClock.uptimeMillis()
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (android.os.SystemClock.uptimeMillis() - start < 900) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
+        splashScreen.setOnExitAnimationListener { view ->
+            view.animate().alpha(0f).setDuration(220).withEndAction { view.remove() }.start()
         }
     }
 
@@ -1197,7 +1218,17 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------- Settings ----------------
 
-    /** Asks Android 13+ for permission to show the "app is unlocked" notification. */
+    /** A "locked" notice waiting for the notification permission to be granted. */
+    private var pendingLockNotice: Pair<List<String>, Long>? = null
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val notice = pendingLockNotice ?: return
+        pendingLockNotice = null
+        if (LockAlerts.canNotify(this)) LockAlerts.postLocked(this, notice.first, notice.second)
+    }
+
+    /** Asks Android 13+ for permission to show the "locked" and "unlocked" notifications. */
     private fun askNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33 && !LockAlerts.canNotify(this)) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7)
@@ -1530,9 +1561,18 @@ class MainActivity : AppCompatActivity() {
                     .setTitle(R.string.lock_confirm_title)
                     .setMessage(getString(R.string.lock_confirm_body, labels[i]))
                     .setPositiveButton(R.string.lock_button) { _, _ ->
-                        Store.lockApps(this, ids, System.currentTimeMillis() + lengths[i])
+                        val until = System.currentTimeMillis() + lengths[i]
+                        Store.lockApps(this, ids, until)
                         LockAlerts.schedule(this)
-                        if (Store.notifyLocks(this)) askNotificationPermission()
+                        val names = Store.targets(this).filter { it.id in ids }.map { it.name }
+                        if (Store.notifyLocks(this)) {
+                            if (LockAlerts.canNotify(this)) {
+                                LockAlerts.postLocked(this, names, until)
+                            } else {
+                                pendingLockNotice = names to until
+                                askNotificationPermission()
+                            }
+                        }
                         render()
                     }
                     .setNegativeButton(R.string.cancel, null)
