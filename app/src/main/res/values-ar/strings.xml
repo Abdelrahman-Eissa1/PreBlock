@@ -289,4 +289,17 @@
     <string name="shield_title">هذا التطبيق في قائمة الحجب لديك</string>
     <string name="shield_body">اخترت أن تُبعد %1$s عنك. نحن فقط نساعدك على الالتزام بذلك.</string>
     <string name="shield_body_site">اخترت أن تُبعد %1$s عنك، حتى على الويب. نحن فقط نساعدك على الالتزام بذلك.</string>
+    <string name="set_strict">الوضع الصارم</string>
+    <string name="set_strict_sub_off">اجعل إيقاف PreBlock صعبًا</string>
+    <string name="set_strict_sub_on">مُفعَّل. يلزم رمز PIN لإيقافه</string>
+    <string name="set_strict_sub_locked">مُفعَّل حتى ينتهي القفل</string>
+    <string name="strict_title">تفعيل الوضع الصارم؟</string>
+    <string name="strict_body">عند تفعيل الوضع الصارم، يحمي PreBlock إعداداته وشاشات إلغاء التثبيت وتطبيقات العناية بالجهاز وخيار الوضع الآمن في قائمة التشغيل، فيصعب إيقافه في لحظة اندفاع.\n\nستحتاج إلى رمز PIN لإيقاف الوضع الصارم، ولا يمكن إيقافه إطلاقًا أثناء سريان القفل.\n\nبعد ذلك سيطلب منك Android السماح لـ PreBlock بأن يكون مشرفًا على الجهاز. يمنع ذلك إلغاء تثبيت PreBlock فقط، ولا يمنحه أي وصول إلى بياناتك.</string>
+    <string name="strict_turn_on">تفعيل</string>
+    <string name="strict_need_pin">عيِّن رمز PIN أولًا، حتى تكون أنت وحدك من يستطيع إيقاف الوضع الصارم لاحقًا.</string>
+    <string name="strict_on_done">تم تفعيل الوضع الصارم</string>
+    <string name="strict_off_done">تم إيقاف الوضع الصارم</string>
+    <string name="strict_locked_note">يمكن إيقاف الوضع الصارم عند انتهاء القفل.</string>
+    <string name="admin_explain">يمنع إلغاء تثبيت PreBlock أثناء تفعيل الوضع الصارم، ولا يمنحه أي وصول إلى بياناتك.</string>
+    <string name="admin_disable_warning">الوضع الصارم مُفعَّل. يُرجى إيقافه من داخل PreBlock أولًا.</string>
 </resources>

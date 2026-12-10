@@ -1361,6 +1361,19 @@ class MainActivity : AppCompatActivity() {
                 dialog?.dismiss()
                 changePin()
             })
+            val strict = Store.strictMode(this)
+            addRow(list, settingRow(
+                getString(R.string.set_strict),
+                getString(when {
+                    strict && locked -> R.string.set_strict_sub_locked
+                    strict -> R.string.set_strict_sub_on
+                    else -> R.string.set_strict_sub_off
+                }),
+                chevron()
+            ) {
+                dialog?.dismiss()
+                toggleStrict()
+            })
             if (hasPin && !locked) {
                 addRow(list, settingRow(getString(R.string.pause_protection), null, chevron()) {
                     dialog?.dismiss()
@@ -1386,6 +1399,65 @@ class MainActivity : AppCompatActivity() {
             }
             addRow(list, settingRow(getString(R.string.app_name) + " " + version, getString(R.string.set_about_body)))
         }
+    }
+
+    // ---------------- Strict mode ----------------
+
+    private fun adminActive(): Boolean =
+        (getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager)
+            .isAdminActive(AdminReceiver.component(this))
+
+    private fun toggleStrict() {
+        if (Store.strictMode(this)) {
+            if (Store.isLocked(this)) {
+                toast(getString(R.string.strict_locked_note))
+                return
+            }
+            withPin {
+                Store.setStrictMode(this, false)
+                if (adminActive()) {
+                    try {
+                        (getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager)
+                            .removeActiveAdmin(AdminReceiver.component(this))
+                    } catch (e: Exception) {
+                        // Already gone
+                    }
+                }
+                toast(getString(R.string.strict_off_done))
+                render()
+            }
+            return
+        }
+        if (!Store.hasPin(this)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.set_strict)
+                .setMessage(R.string.strict_need_pin)
+                .setPositiveButton(R.string.pin_set) { _, _ -> changePin() }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.strict_title)
+            .setMessage(R.string.strict_body)
+            .setPositiveButton(R.string.strict_turn_on) { _, _ ->
+                Store.setStrictMode(this, true)
+                toast(getString(R.string.strict_on_done))
+                render()
+                if (!adminActive()) {
+                    try {
+                        startActivity(
+                            Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                                .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, AdminReceiver.component(this))
+                                .putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_explain))
+                        )
+                    } catch (e: Exception) {
+                        // Strict mode still works without it
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun confirmReset() {

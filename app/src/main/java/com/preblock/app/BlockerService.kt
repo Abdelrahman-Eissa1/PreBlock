@@ -35,7 +35,33 @@ class BlockerService : AccessibilityService() {
         if (System.currentTimeMillis() - lastBlockAt < 1500) return
 
         // 1. Protect PreBlock itself
-        if (pkg in SETTINGS_APPS) {
+        val strict = Store.strictOn(this)
+        if (strict && pkg in POWER_MENU_APPS) {
+            // Strict mode: no restarting into safe mode (it would switch PreBlock off)
+            val root = rootInActiveWindow ?: return
+            if (Match.texts(root).any { t -> SAFE_MODE_WORDS.any { t.contains(it, ignoreCase = true) } }) {
+                lastBlockAt = System.currentTimeMillis()
+                performGlobalAction(GLOBAL_ACTION_BACK)
+            }
+            return
+        }
+        if (strict && pkg == PLAY_STORE) {
+            // Strict mode: PreBlock's own store page (with its Uninstall button) is guarded too
+            val root = rootInActiveWindow
+            if (root != null) {
+                val me = getString(R.string.app_name)
+                val metrics = resources.displayMetrics
+                val kind = Match.actionKind(
+                    Match.pieces(root), Match.actionButtons(root, UNINSTALL_WORDS),
+                    me, UNINSTALL_WORDS, metrics.density, metrics.widthPixels
+                )
+                if (kind == Match.PAGE) {
+                    block(BlockedActivity.REASON_PROTECT, me)
+                    return
+                }
+            }
+        }
+        if (pkg in SETTINGS_APPS || (strict && pkg in STRICT_APPS)) {
             if (!Store.selfProtectionOn(this)) return
             val root = rootInActiveWindow ?: return
             val me = getString(R.string.app_name)
@@ -361,6 +387,38 @@ class BlockerService : AccessibilityService() {
             "com.android.packageinstaller",
             "com.miui.securitycenter",
             "com.samsung.android.packageinstaller",
+        )
+
+        /** Phone-care apps that can stop or put PreBlock to sleep: guarded in strict mode. */
+        val STRICT_APPS = setOf(
+            "com.samsung.android.lool",
+            "com.samsung.android.sm",
+            "com.samsung.android.sm_cn",
+            "com.samsung.android.sm.devicesecurity",
+            "com.google.android.permissioncontroller",
+            "com.coloros.safecenter",
+            "com.huawei.systemmanager",
+            "com.oplus.battery",
+        )
+
+        /** Where the power menu (and its "restart in safe mode" option) is drawn. */
+        val POWER_MENU_APPS = setOf(
+            "android",
+            "com.android.systemui",
+            "com.samsung.android.globalactions",
+        )
+
+        val SAFE_MODE_WORDS = setOf(
+            "safe mode", "abgesicherte", "الوضع الآمن", "الوضع الامن", "mode sans échec", "modo seguro",
+            "modalità provvisoria", "veilige modus", "tryb awaryjny", "güvenli mod", "безопасный режим",
+            "mode aman", "حالت امن", "सुरक्षित मोड", "chế độ an toàn", "เซฟโหมด", "セーフモード", "안전 모드", "安全模式",
+        )
+
+        /** The Play Store's "Uninstall" button in common languages. */
+        val UNINSTALL_WORDS = setOf(
+            "Uninstall", "إلغاء التثبيت", "Deinstallieren", "Désinstaller", "Desinstalar", "Disinstalla",
+            "Verwijderen", "Odinstaluj", "Kaldır", "Удалить", "Copot", "حذف نصب", "ان انسٹال کریں",
+            "अनइंस्टॉल करें", "Gỡ cài đặt", "ถอนการติดตั้ง", "アンインストール", "제거", "卸载", "解除安裝",
         )
 
         /** The Play Store's "Cancel" button (shown while downloading) in common languages. */

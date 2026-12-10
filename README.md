@@ -37,6 +37,7 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Lock states**: a red closed lock while the commitment lock runs, a grey open lock otherwise; when a lock ends, its apps move to a "Lock finished" list.
 - **Daily habit tips**: 20 practical tips on doom scrolling, phone habits and focus, one per day in an animated card, and a random one on the blocked screen.
 - **Calm block screen in the Play Store**: a friendly full-screen message ("This app is on your block list") hides the blocked app instantly while the store moves away from it behind the scenes.
+- **Strict mode (opt-in)**: makes PreBlock hard to switch off on impulse. It guards PreBlock's own settings, the uninstall screens, phone-care apps and the power menu's safe-mode option, and adds a policy-free device admin so the app can't be uninstalled. Turning it off needs the PIN, and is impossible while a lock is running.
 - **Motivational blocked screen**: opening a blocked app shows an animated, upbeat page with a streak and a tip instead of the app.
 - **Lively design**: red gradient header matching the launch screen with an animated logo (turning ring, breathing glow), colourful cards, bouncing buttons and staggered entrance animations, all drawn in code with no extra libraries.
 - **Three languages**: English, German and Arabic (right-to-left), chosen from a list inside the app (per-app language via AppCompat).

@@ -35,6 +35,7 @@ object Store {
     private const val K_BLOCKS = "blocks"
     private const val K_LOG = "log"
     private const val K_NOTIFY = "notify_locks"
+    private const val K_STRICT = "strict_mode"
     private const val K_LAST_CHECK = "last_lock_check"
 
     @Volatile
@@ -204,4 +205,12 @@ object Store {
         if (!hasPin(ctx)) return false
         return System.currentTimeMillis() > prefs(ctx).getLong(K_PAUSE, 0L)
     }
+
+    /** Strict mode: the user chose to make PreBlock hard to switch off. */
+    fun strictMode(ctx: Context) = prefs(ctx).getBoolean(K_STRICT, false)
+
+    fun setStrictMode(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean(K_STRICT, on).apply()
+
+    /** Strict guards apply while strict mode is on and protection itself is on. */
+    fun strictOn(ctx: Context) = strictMode(ctx) && selfProtectionOn(ctx)
 }

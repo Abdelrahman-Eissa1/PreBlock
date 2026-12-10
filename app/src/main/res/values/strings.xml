@@ -250,4 +250,17 @@
     <string name="shield_title">This app is on your block list</string>
     <string name="shield_body">You chose to keep %1$s out of reach. We\'re just helping you stick to it.</string>
     <string name="shield_body_site">You chose to keep %1$s out of reach, on the web too. We\'re just helping you stick to it.</string>
+    <string name="set_strict">Strict mode</string>
+    <string name="set_strict_sub_off">Make PreBlock hard to switch off</string>
+    <string name="set_strict_sub_on">On. Your PIN is needed to turn it off</string>
+    <string name="set_strict_sub_locked">On until your lock ends</string>
+    <string name="strict_title">Turn on strict mode?</string>
+    <string name="strict_body">While strict mode is on, PreBlock guards its own settings, the uninstall screens, phone-care apps and the safe-mode option in the power menu, so it is hard to switch off on impulse.\n\nYou will need your PIN to turn strict mode off, and while a lock is running it can\'t be turned off at all.\n\nNext, Android will ask you to allow PreBlock as a device admin. This only stops PreBlock from being uninstalled. It gives PreBlock no access to your data.</string>
+    <string name="strict_turn_on">Turn on</string>
+    <string name="strict_need_pin">Set a PIN first, so only you can turn strict mode off later.</string>
+    <string name="strict_on_done">Strict mode is on</string>
+    <string name="strict_off_done">Strict mode is off</string>
+    <string name="strict_locked_note">Strict mode can be turned off once your lock ends.</string>
+    <string name="admin_explain">Keeps PreBlock from being uninstalled while strict mode is on. It gives PreBlock no access to your data.</string>
+    <string name="admin_disable_warning">Strict mode is on. Please turn it off inside PreBlock first.</string>
 </resources>

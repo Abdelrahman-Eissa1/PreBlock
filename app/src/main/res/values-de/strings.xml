@@ -249,4 +249,17 @@
     <string name="shield_title">Diese App steht auf deiner Blockierliste</string>
     <string name="shield_body">Du hast dich entschieden, %1$s fernzuhalten. Wir helfen dir nur, dabei zu bleiben.</string>
     <string name="shield_body_site">Du hast dich entschieden, %1$s fernzuhalten, auch im Web. Wir helfen dir nur, dabei zu bleiben.</string>
+    <string name="set_strict">Strenger Modus</string>
+    <string name="set_strict_sub_off">PreBlock schwer abschaltbar machen</string>
+    <string name="set_strict_sub_on">An. Zum Ausschalten brauchst du deine PIN</string>
+    <string name="set_strict_sub_locked">An, bis deine Sperre endet</string>
+    <string name="strict_title">Strengen Modus einschalten?</string>
+    <string name="strict_body">Im strengen Modus schützt PreBlock seine eigenen Einstellungen, die Deinstallations-Seiten, Apps zur Gerätewartung und die Option „Abgesicherter Modus“ im Ein/Aus-Menü. So lässt es sich nicht aus einem Impuls heraus abschalten.\n\nZum Ausschalten brauchst du deine PIN, und während einer Sperre lässt er sich gar nicht ausschalten.\n\nAls Nächstes fragt Android, ob PreBlock Geräteadministrator werden darf. Das verhindert nur, dass PreBlock deinstalliert wird. PreBlock erhält dadurch keinen Zugriff auf deine Daten.</string>
+    <string name="strict_turn_on">Einschalten</string>
+    <string name="strict_need_pin">Lege zuerst eine PIN fest, damit nur du den strengen Modus später ausschalten kannst.</string>
+    <string name="strict_on_done">Strenger Modus ist an</string>
+    <string name="strict_off_done">Strenger Modus ist aus</string>
+    <string name="strict_locked_note">Der strenge Modus lässt sich ausschalten, sobald deine Sperre endet.</string>
+    <string name="admin_explain">Verhindert, dass PreBlock im strengen Modus deinstalliert wird. PreBlock erhält dadurch keinen Zugriff auf deine Daten.</string>
+    <string name="admin_disable_warning">Der strenge Modus ist an. Bitte schalte ihn zuerst in PreBlock aus.</string>
 </resources>
