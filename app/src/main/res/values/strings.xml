@@ -247,4 +247,7 @@
         <item quantity="other">%d apps are locked</item>
     </plurals>
     <string name="notif_locked_many_body">%1$s are locked until %2$s.</string>
+    <string name="shield_title">This app is on your block list</string>
+    <string name="shield_body">You chose to keep %1$s out of reach. We\'re just helping you stick to it.</string>
+    <string name="shield_body_site">You chose to keep %1$s out of reach, on the web too. We\'re just helping you stick to it.</string>
 </resources>

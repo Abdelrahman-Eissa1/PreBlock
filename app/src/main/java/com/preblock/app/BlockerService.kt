@@ -5,8 +5,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.Configuration
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Bundle
 import android.os.Handler
@@ -157,18 +155,18 @@ class BlockerService : AccessibilityService() {
     private var shieldShownAt = 0L
 
     /**
-     * Called when the screen under the cover no longer shows anything blocked: lift the cover
-     * right away (after a tiny minimum, so it never blinks on and off), instead of waiting.
+     * Called when the screen under the cover no longer shows anything blocked: lift the cover as
+     * soon as its message has been on screen long enough to read.
      */
     private fun liftShieldSoon() {
         if (shield == null) return
         val shownFor = System.currentTimeMillis() - shieldShownAt
         handler.removeCallbacks(hideShield)
-        handler.postDelayed(hideShield, (120 - shownFor).coerceAtLeast(0))
+        handler.postDelayed(hideShield, (minShieldMillis - shownFor).coerceAtLeast(0))
     }
     private val hideShield = Runnable {
         val view = shield ?: return@Runnable
-        view.animate().alpha(0f).setDuration(110).withEndAction {
+        view.animate().alpha(0f).setDuration(240).withEndAction {
             try {
                 (getSystemService(WINDOW_SERVICE) as WindowManager).removeView(view)
             } catch (e: Exception) {
@@ -177,10 +175,13 @@ class BlockerService : AccessibilityService() {
         }.start()
     }
 
+    /** How long the cover stays at least, so its message can be read and the page change stays hidden. */
+    private val minShieldMillis = 1500L
+
     /**
-     * A silent, plain cover in the Play Store's own background colour (light or dark),
-     * drawn over the screen the moment a blocked app is detected. No text, no message:
-     * the blocked app simply never shows, and the cover lifts once we've gone back.
+     * A calm full-screen cover with a polite message ("This app is on your block list"),
+     * drawn over the screen the moment a blocked app is detected. Behind it, PreBlock moves the
+     * Play Store (or browser) away from the blocked app, so that change is never seen.
      */
     private fun showShield(name: String, kind: String) {
         val current = shield
@@ -189,11 +190,31 @@ class BlockerService : AccessibilityService() {
             current.animate().cancel()
             current.alpha = 1f
         } else {
-            val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                    Configuration.UI_MODE_NIGHT_YES
-            val view = View(this).apply {
-                setBackgroundColor(if (night) 0xFF131314.toInt() else Color.WHITE)
+            val view = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                setBackgroundColor(Palette.BG)
+                setPadding(dp(36), dp(36), dp(36), dp(36))
             }
+            view.addView(MarkView(this, Palette.RED), android.widget.LinearLayout.LayoutParams(dp(110), dp(110)))
+            view.addView(android.widget.TextView(this).apply {
+                text = getString(R.string.shield_title)
+                textSize = 23f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(Palette.INK)
+                gravity = android.view.Gravity.CENTER
+                setPadding(0, dp(20), 0, dp(8))
+            })
+            view.addView(android.widget.TextView(this).apply {
+                text = getString(
+                    if (kind == BlockedActivity.REASON_SITE) R.string.shield_body_site else R.string.shield_body,
+                    name
+                )
+                textSize = 16f
+                setTextColor(Palette.MUTED)
+                gravity = android.view.Gravity.CENTER
+                setLineSpacing(0f, 1.15f)
+            })
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -211,7 +232,7 @@ class BlockerService : AccessibilityService() {
             }
         }
         handler.removeCallbacks(hideShield)
-        handler.postDelayed(hideShield, 900)
+        handler.postDelayed(hideShield, minShieldMillis + 1500)
     }
 
     private fun clearText(box: AccessibilityNodeInfo) {

@@ -246,4 +246,7 @@
         <item quantity="other">%d Apps sind gesperrt</item>
     </plurals>
     <string name="notif_locked_many_body">%1$s sind gesperrt bis %2$s.</string>
+    <string name="shield_title">Diese App steht auf deiner Blockierliste</string>
+    <string name="shield_body">Du hast dich entschieden, %1$s fernzuhalten. Wir helfen dir nur, dabei zu bleiben.</string>
+    <string name="shield_body_site">Du hast dich entschieden, %1$s fernzuhalten, auch im Web. Wir helfen dir nur, dabei zu bleiben.</string>
 </resources>

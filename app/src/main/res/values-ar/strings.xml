@@ -286,4 +286,7 @@
         <item quantity="other">تم قفل %d تطبيق</item>
     </plurals>
     <string name="notif_locked_many_body">%1$s مقفلة حتى %2$s.</string>
+    <string name="shield_title">هذا التطبيق في قائمة الحجب لديك</string>
+    <string name="shield_body">اخترت أن تُبعد %1$s عنك. نحن فقط نساعدك على الالتزام بذلك.</string>
+    <string name="shield_body_site">اخترت أن تُبعد %1$s عنك، حتى على الويب. نحن فقط نساعدك على الالتزام بذلك.</string>
 </resources>

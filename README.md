@@ -36,7 +36,7 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 - **Logo story**: tap the logo and it presses in, the stem dips, the circle draws itself, the slash strikes through from top to bottom, and a shockwave pulses out, then a motivational line appears.
 - **Lock states**: a red closed lock while the commitment lock runs, a grey open lock otherwise; when a lock ends, its apps move to a "Lock finished" list.
 - **Daily habit tips**: 20 practical tips on doom scrolling, phone habits and focus, one per day in an animated card, and a random one on the blocked screen.
-- **Silent blocking in the Play Store**: a plain cover in the store's own colour hides the blocked app instantly, with no message.
+- **Calm block screen in the Play Store**: a friendly full-screen message ("This app is on your block list") hides the blocked app instantly while the store moves away from it behind the scenes.
 - **Motivational blocked screen**: opening a blocked app shows an animated, upbeat page with a streak and a tip instead of the app.
 - **Lively design**: red gradient header matching the launch screen with an animated logo (turning ring, breathing glow), colourful cards, bouncing buttons and staggered entrance animations, all drawn in code with no extra libraries.
 - **Three languages**: English, German and Arabic (right-to-left), chosen from a list inside the app (per-app language via AppCompat).
@@ -62,7 +62,7 @@ PreBlock runs an Android `AccessibilityService`, the only API that lets a regula
 Design decisions:
 
 - **Back instead of Home in the Play Store and browsers**: those apps reopen on their last page, so going Home would trap the user on the block. Pressing Back steps out cleanly.
-- **Block before it appears**: the search box is watched as the user types. Once the text heads to a blocked app's name and the Play Store suggests it, the box is cleared before the search is sent. Whenever a block happens, a silent full-screen accessibility overlay in the Play Store's own colour covers the screen first, so the blocked app's results are never seen.
+- **Block before it appears**: the search box is watched as the user types. Once the text heads to a blocked app's name and the Play Store suggests it, the box is cleared before the search is sent. Whenever a block happens, a full-screen accessibility overlay with the PreBlock logo and a short, polite message covers the screen first (for at least 1.5 seconds, so it can be read), so the blocked app's results and the page change behind it are never seen.
 - **Install-button check**: a Play Store page is blocked only when it shows the blocked app together with an Install button (in 20 languages) or when the app's name is typed into search, so the store's home page stays usable.
 - **No internet permission**: makes the privacy promise verifiable and keeps the Google Play Data Safety answers simple.
 
