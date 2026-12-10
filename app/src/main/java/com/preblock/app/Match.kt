@@ -59,29 +59,68 @@ object Match {
         return out
     }
 
-    /**
-     * True only when an Install / Cancel / Open button on screen belongs to the app [name]:
-     *  - on the same row as its name (search results), or
-     *  - just under its name and overlapping it sideways (the app's own page, the top search result).
-     * A blocked app merely shown in a list or carousel (home page, "Recommended") doesn't count,
-     * and neither does another app's button nearby, so the user can scroll the Play Store freely.
-     */
-    fun actionFor(pieces: List<Piece>, name: String, actionWords: Set<String>, density: Float): Boolean {
-        fun isAction(t: String) = actionWords.any { it.equals(t, ignoreCase = true) }
-        val names = pieces.filter { nameMatches(it.text, name) && !isAction(it.text) }
-        if (names.isEmpty()) return false
-        val band = 40 * density
-        for (b in pieces.filter { isAction(it.text) }) {
-            for (n in names) {
-                val sameRow = kotlin.math.abs(n.box.centerY() - b.box.centerY()) < band &&
-                        (n.box.right <= b.box.left + 4 || n.box.left >= b.box.right - 4)
-                val gap = b.box.top - n.box.bottom
-                val justBelow = gap >= -4 && gap < 320 * density &&
-                        n.box.left < b.box.right && n.box.right > b.box.left
-                if (sameRow || justBelow) return true
+    const val NONE = 0
+    /** The blocked app is in a list with its own button (search results, home page rows). */
+    const val ROW = 1
+    /** The blocked app's own page (or the top search result): a wide button right under its name. */
+    const val PAGE = 2
+
+    /** Where the tappable Install / Cancel / Open buttons are (the whole button, not just its text). */
+    fun actionButtons(root: AccessibilityNodeInfo, words: Set<String>): List<Rect> {
+        val out = ArrayList<Rect>()
+        val stack = ArrayDeque<AccessibilityNodeInfo>()
+        stack.addLast(root)
+        var seen = 0
+        while (stack.isNotEmpty() && seen < 3000) {
+            val node = stack.removeLast()
+            seen++
+            val label = (node.text ?: node.contentDescription)?.toString()?.trim()
+            if (label != null && words.any { it.equals(label, ignoreCase = true) }) {
+                var n: AccessibilityNodeInfo? = node
+                var steps = 0
+                while (n != null && !n.isClickable && steps < 3) {
+                    n = n.parent
+                    steps++
+                }
+                val box = Rect()
+                (if (n != null && n.isClickable) n else node).getBoundsInScreen(box)
+                if (!box.isEmpty && out.none { it == box }) out.add(box)
+            }
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { stack.addLast(it) }
             }
         }
-        return false
+        return out
+    }
+
+    /**
+     * How a blocked app [name] appears next to an Install / Cancel / Open button:
+     * [PAGE] its own page (wide button just under its name), [ROW] a list entry with its own button
+     * (same row, or a small button under it), or [NONE] (just shown somewhere, or another app's button).
+     */
+    fun actionKind(
+        pieces: List<Piece>, buttons: List<Rect>, name: String,
+        actionWords: Set<String>, density: Float, screenWidth: Int
+    ): Int {
+        fun isAction(t: String) = actionWords.any { it.equals(t, ignoreCase = true) }
+        val names = pieces.filter { nameMatches(it.text, name) && !isAction(it.text) }
+        if (names.isEmpty() || buttons.isEmpty()) return NONE
+        val band = 40 * density
+        var best = NONE
+        for (b in buttons) {
+            for (n in names) {
+                val inside = b.contains(n.box)
+                val sameRow = kotlin.math.abs(n.box.centerY() - b.centerY()) < band &&
+                        (n.box.right <= b.left + 4 || n.box.left >= b.right - 4)
+                val gap = b.top - n.box.bottom
+                val justBelow = gap >= -4 && gap < 320 * density &&
+                        n.box.left < b.right && n.box.right > b.left
+                val wide = b.width() >= screenWidth * 0.45f
+                if (justBelow && wide && !inside) return PAGE
+                if (sameRow || justBelow || inside) best = ROW
+            }
+        }
+        return best
     }
 
     /** The tappable element showing one of [words] (e.g. the Play Store's Cancel button), or null. */

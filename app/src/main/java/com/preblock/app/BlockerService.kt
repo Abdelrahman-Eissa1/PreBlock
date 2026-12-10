@@ -79,21 +79,47 @@ class BlockerService : AccessibilityService() {
                 }
             }
 
-            // 3b. On its own page or in search results: an Install / Cancel / Open button that
-            //     belongs to the blocked app. Cover the screen, cancel any download that already
-            //     started, then restart the store on its home page under the cover.
-            //     Just seeing the app in a list (home page, recommendations) doesn't count.
+            // 3b. A blocked app next to its own Install / Cancel / Open button (its page, a search
+            //     result, a list entry): cover the screen and restart the store on its start page.
+            //     If a download of it already started, tap the store's Cancel button first.
             val pieces = Match.pieces(root)
             val actionWords = INSTALL_WORDS + CANCEL_WORDS + OPEN_WORDS
+            val buttons = Match.actionButtons(root, actionWords)
             val density = resources.displayMetrics.density
-            val hit = targets.firstOrNull { Match.actionFor(pieces, it.name, actionWords, density) }
-            val cancel = if (hit != null) Match.findButton(root, CANCEL_WORDS) else null
-            if (hit != null) {
-                showShield(hit.name, BlockedActivity.REASON_INSTALL)
-                cancel?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                resetPlayStore()
-            } else {
+            val width = resources.displayMetrics.widthPixels
+            var hit: BlockTarget? = null
+            var kind = Match.NONE
+            for (t in targets) {
+                val k = Match.actionKind(pieces, buttons, t.name, actionWords, density, width)
+                if (k > kind) {
+                    kind = k
+                    hit = t
+                }
+            }
+            if (hit == null) {
                 liftShieldSoon()
+                return
+            }
+            val now = System.currentTimeMillis()
+
+            // A download of the blocked app itself already started: tap its Cancel button
+            val cancelBoxes = Match.actionButtons(root, CANCEL_WORDS)
+            val ownDownload = Match.actionKind(pieces, cancelBoxes, hit.name, CANCEL_WORDS, density, width) != Match.NONE
+            val cancel = if (ownDownload) Match.findButton(root, CANCEL_WORDS) else null
+            if (cancel != null) {
+                showShield(hit.name, BlockedActivity.REASON_INSTALL)
+                cancel.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+
+            // Seen again right after restarting the store: the store's start page itself shows it.
+            // Restarting again would loop forever, so stop leaving the store for a while
+            // (downloads of it are still cancelled, and typing its name is still cleared).
+            if (now - lastResetAt < 5000) ignoreStoreUntil = now + 10 * 60 * 1000L
+            if (now < ignoreStoreUntil) {
+                if (cancel == null) liftShieldSoon()
+            } else {
+                showShield(hit.name, BlockedActivity.REASON_INSTALL)
+                resetPlayStore()
             }
             return
         }
@@ -235,6 +261,9 @@ class BlockerService : AccessibilityService() {
      * going home, because those apps reopen on the last page and would stay stuck on the block.
      */
     private var lastResetAt = 0L
+
+    /** Set when the store's start page itself shows a blocked app: don't leave the store until then. */
+    private var ignoreStoreUntil = 0L
 
     /**
      * Restarts the Play Store on its home page in one step (under the cover), instead of pressing
