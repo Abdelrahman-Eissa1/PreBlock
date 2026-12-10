@@ -59,6 +59,13 @@ object Match {
         return out
     }
 
+    /** True if [label] is [word], or starts with it as a whole word ("Cancel download", "Cancel install"). */
+    fun labelIs(label: String, word: String, allowLonger: Boolean): Boolean {
+        val l = label.trim()
+        if (l.equals(word, ignoreCase = true)) return true
+        return allowLonger && nameMatches(l, word) && l.length <= word.length + 24
+    }
+
     const val NONE = 0
     /** The blocked app is in a list with its own button (search results, home page rows). */
     const val ROW = 1
@@ -66,7 +73,7 @@ object Match {
     const val PAGE = 2
 
     /** Where the tappable Install / Cancel / Open buttons are (the whole button, not just its text). */
-    fun actionButtons(root: AccessibilityNodeInfo, words: Set<String>): List<Rect> {
+    fun actionButtons(root: AccessibilityNodeInfo, words: Set<String>, allowLonger: Boolean = false): List<Rect> {
         val out = ArrayList<Rect>()
         val stack = ArrayDeque<AccessibilityNodeInfo>()
         stack.addLast(root)
@@ -75,7 +82,7 @@ object Match {
             val node = stack.removeLast()
             seen++
             val label = (node.text ?: node.contentDescription)?.toString()?.trim()
-            if (label != null && words.any { it.equals(label, ignoreCase = true) }) {
+            if (label != null && words.any { labelIs(label, it, allowLonger) }) {
                 var n: AccessibilityNodeInfo? = node
                 var steps = 0
                 while (n != null && !n.isClickable && steps < 3) {
@@ -102,7 +109,7 @@ object Match {
         pieces: List<Piece>, buttons: List<Rect>, name: String,
         actionWords: Set<String>, density: Float, screenWidth: Int
     ): Int {
-        fun isAction(t: String) = actionWords.any { it.equals(t, ignoreCase = true) }
+        fun isAction(t: String) = actionWords.any { labelIs(t, it, true) }
         val names = pieces.filter { nameMatches(it.text, name) && !isAction(it.text) }
         if (names.isEmpty() || buttons.isEmpty()) return NONE
         val band = 40 * density
@@ -115,7 +122,9 @@ object Match {
                 val gap = b.top - n.box.bottom
                 val justBelow = gap >= -4 && gap < 320 * density &&
                         n.box.left < b.right && n.box.right > b.left
-                val wide = b.width() >= screenWidth * 0.45f
+                // The app's own page has a wide button (or two half-width ones while downloading);
+                // lists use small buttons
+                val wide = b.width() >= screenWidth * 0.33f
                 if (justBelow && wide && !inside) return PAGE
                 if (sameRow || justBelow || inside) best = ROW
             }
@@ -124,7 +133,7 @@ object Match {
     }
 
     /** The tappable element showing one of [words] (e.g. the Play Store's Cancel button), or null. */
-    fun findButton(root: AccessibilityNodeInfo, words: Set<String>): AccessibilityNodeInfo? {
+    fun findButton(root: AccessibilityNodeInfo, words: Set<String>, allowLonger: Boolean = false): AccessibilityNodeInfo? {
         val stack = ArrayDeque<AccessibilityNodeInfo>()
         stack.addLast(root)
         var seen = 0
@@ -132,7 +141,7 @@ object Match {
             val node = stack.removeLast()
             seen++
             val label = (node.text ?: node.contentDescription)?.toString()?.trim()
-            if (label != null && words.any { it.equals(label, ignoreCase = true) }) {
+            if (label != null && words.any { labelIs(label, it, allowLonger) }) {
                 // The text is often inside the button: climb to the part that can be tapped
                 var n: AccessibilityNodeInfo? = node
                 var steps = 0

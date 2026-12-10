@@ -84,7 +84,8 @@ class BlockerService : AccessibilityService() {
             //     If a download of it already started, tap the store's Cancel button first.
             val pieces = Match.pieces(root)
             val actionWords = INSTALL_WORDS + CANCEL_WORDS + OPEN_WORDS
-            val buttons = Match.actionButtons(root, actionWords)
+            val buttons = Match.actionButtons(root, INSTALL_WORDS + OPEN_WORDS) +
+                    Match.actionButtons(root, CANCEL_WORDS, allowLonger = true)
             val density = resources.displayMetrics.density
             val width = resources.displayMetrics.widthPixels
             var hit: BlockTarget? = null
@@ -103,23 +104,32 @@ class BlockerService : AccessibilityService() {
             val now = System.currentTimeMillis()
 
             // A download of the blocked app itself already started: tap its Cancel button
-            val cancelBoxes = Match.actionButtons(root, CANCEL_WORDS)
+            val cancelBoxes = Match.actionButtons(root, CANCEL_WORDS, allowLonger = true)
             val ownDownload = Match.actionKind(pieces, cancelBoxes, hit.name, CANCEL_WORDS, density, width) != Match.NONE
-            val cancel = if (ownDownload) Match.findButton(root, CANCEL_WORDS) else null
+            val cancel = if (ownDownload) Match.findButton(root, CANCEL_WORDS, allowLonger = true) else null
             if (cancel != null) {
                 showShield(hit.name, BlockedActivity.REASON_INSTALL)
                 cancel.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             }
 
-            // Seen again right after restarting the store: the store's start page itself shows it.
-            // Restarting again would loop forever, so stop leaving the store for a while
-            // (downloads of it are still cancelled, and typing its name is still cleared).
-            if (now - lastResetAt < 5000) ignoreStoreUntil = now + 10 * 60 * 1000L
-            if (now < ignoreStoreUntil) {
-                if (cancel == null) liftShieldSoon()
-            } else {
+            val justReset = now - lastResetAt < 5000
+            if (kind == Match.PAGE) {
+                // Its own page: always leave. Right after a restart, press Back instead of
+                // restarting again (Back goes to the previous page, so it can't loop).
                 showShield(hit.name, BlockedActivity.REASON_INSTALL)
-                resetPlayStore()
+                if (justReset) goBack() else resetPlayStore()
+            } else {
+                // A list entry seen again right after restarting the store: the store's start page
+                // itself lists it, so restarting again would loop forever. Leave lists alone for a
+                // while (its page is still blocked, downloads of it are still cancelled, and typing
+                // its name is still cleared).
+                if (justReset) ignoreListsUntil = now + 10 * 60 * 1000L
+                if (now < ignoreListsUntil) {
+                    if (cancel == null) liftShieldSoon()
+                } else {
+                    showShield(hit.name, BlockedActivity.REASON_INSTALL)
+                    resetPlayStore()
+                }
             }
             return
         }
@@ -262,8 +272,8 @@ class BlockerService : AccessibilityService() {
      */
     private var lastResetAt = 0L
 
-    /** Set when the store's start page itself shows a blocked app: don't leave the store until then. */
-    private var ignoreStoreUntil = 0L
+    /** Set when the store's start page itself lists a blocked app: leave lists alone until then. */
+    private var ignoreListsUntil = 0L
 
     /**
      * Restarts the Play Store on its home page in one step (under the cover), instead of pressing
