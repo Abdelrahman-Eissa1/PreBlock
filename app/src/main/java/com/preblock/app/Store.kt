@@ -67,7 +67,18 @@ object Store {
 
     fun add(ctx: Context, target: BlockTarget) = save(ctx, targets(ctx) + target)
 
-    fun remove(ctx: Context, id: String) = save(ctx, targets(ctx).filterNot { it.id == id })
+    /**
+     * Removes an app from the list. Other unlocked entries for the same app (added twice under
+     * different names, e.g. from the popular list and from the phone) go too, so it is really unblocked.
+     */
+    fun remove(ctx: Context, id: String) {
+        val list = targets(ctx)
+        val gone = list.firstOrNull { it.id == id } ?: return
+        val now = System.currentTimeMillis()
+        save(ctx, list.filterNot {
+            it.id == id || (!it.isLocked(now) && it.packages.any { p -> p in gone.packages })
+        })
+    }
 
     private fun save(ctx: Context, list: List<BlockTarget>) {
         cache = list

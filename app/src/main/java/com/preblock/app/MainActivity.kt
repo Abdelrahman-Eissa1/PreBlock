@@ -159,7 +159,7 @@ class MainActivity : AppCompatActivity() {
                 textSize = 14.5f
                 setTextColor(Palette.MUTED)
             }, top(4))
-            for (t in justUnlocked) body.addView(appRow(t, t.isLocked()), top(10))
+            for (t in justUnlocked) body.addView(appRow(t, t.isLocked(), finished = true), top(10))
         }
         if (others.isNotEmpty() || justUnlocked.isEmpty()) {
             body.addView(sectionTitle(getString(R.string.blocked_apps)), top(26))
@@ -498,7 +498,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** One blocked app: coloured letter avatar, name, streak, remove button. */
-    private fun appRow(t: BlockTarget, locked: Boolean): View {
+    private fun appRow(t: BlockTarget, locked: Boolean, finished: Boolean = false): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -535,6 +535,15 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Palette.RED)
         })
         row.addView(col, LinearLayout.LayoutParams(0, wrap, 1f))
+
+        // Lock just finished: a clear Unblock button, so it's obvious the app is still blocked until then
+        if (finished && !locked) {
+            row.addView(pillButton(getString(R.string.unblock), filled = true) { confirmRemove(t) }.apply {
+                textSize = 14f
+                setPadding(dp(14), dp(8), dp(14), dp(8))
+            }, LinearLayout.LayoutParams(wrap, wrap))
+            return row
+        }
 
         // Locked: red closed lock. Not locked: grey open lock (tap to remove).
         row.addView(ImageView(this).apply {

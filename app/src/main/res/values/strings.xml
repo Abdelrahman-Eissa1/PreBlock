@@ -177,9 +177,10 @@
 
     <!-- Locks -->
     <string name="lock_done_title">Lock finished</string>
-    <string name="lock_done_body">Your lock ended on %1$s. These apps are still blocked, and you can remove them again if you want.</string>
+    <string name="lock_done_body">Your lock ended on %1$s. These apps are still blocked until you tap Unblock.</string>
     <string name="remove_title">Remove %1$s?</string>
     <string name="remove_body">It will stop being blocked in the Play Store, as an app and on the web.</string>
+    <string name="unblock">Unblock</string>
     <string name="keep_blocked">Keep it blocked</string>
 
     <!-- Language and PIN pop-up -->
@@ -231,12 +232,12 @@
     <string name="set_about_body">Nothing you do leaves your phone. PreBlock is not affiliated with the apps it can block.</string>
     <string name="notif_channel">Lock reminders</string>
     <string name="notif_one_title">%1$s is unlocked</string>
-    <string name="notif_one_body">Your lock has ended. It\'s still blocked, and you can remove it now if you want.</string>
+    <string name="notif_one_body">Your lock has ended, but it\'s still blocked. Open PreBlock and tap Unblock to use it again.</string>
     <plurals name="notif_many_title">
         <item quantity="one">%d app is unlocked</item>
         <item quantity="other">%d apps are unlocked</item>
     </plurals>
-    <string name="notif_many_body">Locks ended for %1$s. They\'re still blocked.</string>
+    <string name="notif_many_body">Locks ended for %1$s. They\'re still blocked until you tap Unblock in PreBlock.</string>
 
 
     <!-- Locked notification -->

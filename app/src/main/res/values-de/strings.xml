@@ -176,9 +176,10 @@
 
     <!-- Locks -->
     <string name="lock_done_title">Sperre beendet</string>
-    <string name="lock_done_body">Deine Sperre ist am %1$s abgelaufen. Diese Apps sind weiterhin blockiert, und du kannst sie jetzt wieder entfernen, wenn du möchtest.</string>
+    <string name="lock_done_body">Deine Sperre ist am %1$s abgelaufen. Diese Apps bleiben blockiert, bis du auf „Freigeben“ tippst.</string>
     <string name="remove_title">%1$s entfernen?</string>
     <string name="remove_body">Die App wird dann im Play Store, als App und im Web nicht mehr blockiert.</string>
+    <string name="unblock">Freigeben</string>
     <string name="keep_blocked">Blockiert lassen</string>
 
     <!-- Language and PIN pop-up -->
@@ -230,12 +231,12 @@
     <string name="set_about_body">Nichts von dem, was du tust, verlässt dein Smartphone. PreBlock ist mit keiner der Apps verbunden, die es blockieren kann.</string>
     <string name="notif_channel">Sperr-Erinnerungen</string>
     <string name="notif_one_title">%1$s ist entsperrt</string>
-    <string name="notif_one_body">Deine Sperre ist abgelaufen. Die App ist weiterhin blockiert, und du kannst sie jetzt entfernen, wenn du möchtest.</string>
+    <string name="notif_one_body">Deine Sperre ist abgelaufen, die App ist aber weiterhin blockiert. Öffne PreBlock und tippe auf „Freigeben“, um sie wieder zu nutzen.</string>
     <plurals name="notif_many_title">
         <item quantity="one">%d App ist entsperrt</item>
         <item quantity="other">%d Apps sind entsperrt</item>
     </plurals>
-    <string name="notif_many_body">Die Sperren für %1$s sind abgelaufen. Sie sind weiterhin blockiert.</string>
+    <string name="notif_many_body">Die Sperren für %1$s sind abgelaufen. Sie bleiben blockiert, bis du in PreBlock auf „Freigeben“ tippst.</string>
 
 
     <!-- Locked notification -->

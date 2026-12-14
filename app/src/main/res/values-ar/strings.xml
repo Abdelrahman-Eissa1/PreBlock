@@ -204,9 +204,10 @@
 
     <!-- Locks -->
     <string name="lock_done_title">انتهى القفل</string>
-    <string name="lock_done_body">انتهى القفل في %1$s. لا تزال هذه التطبيقات محجوبة، ويمكنك إزالتها الآن إن أردت.</string>
+    <string name="lock_done_body">انتهى القفل في %1$s. ستبقى هذه التطبيقات محجوبة حتى تضغط على «إلغاء الحجب».</string>
     <string name="remove_title">إزالة %1$s؟</string>
     <string name="remove_body">لن يبقى محجوبًا في متجر Play ولا كتطبيق ولا على الويب.</string>
+    <string name="unblock">إلغاء الحجب</string>
     <string name="keep_blocked">إبقاؤه محجوبًا</string>
 
     <!-- Language and PIN pop-up -->
@@ -262,7 +263,7 @@
     <string name="set_about_body">لا يغادر هاتفك أي شيء تفعله. لا يرتبط PreBlock بأي من التطبيقات التي يمكنه حجبها.</string>
     <string name="notif_channel">تذكيرات القفل</string>
     <string name="notif_one_title">تم فتح قفل %1$s</string>
-    <string name="notif_one_body">انتهى القفل. لا يزال التطبيق محجوبًا، ويمكنك إزالته الآن إن أردت.</string>
+    <string name="notif_one_body">انتهى القفل، لكن التطبيق لا يزال محجوبًا. افتح PreBlock واضغط على «إلغاء الحجب» لاستخدامه مجددًا.</string>
     <plurals name="notif_many_title">
         <item quantity="zero">تم فتح قفل %d تطبيق</item>
         <item quantity="one">تم فتح قفل تطبيق واحد</item>
@@ -271,7 +272,7 @@
         <item quantity="many">تم فتح قفل %d تطبيقًا</item>
         <item quantity="other">تم فتح قفل %d تطبيق</item>
     </plurals>
-    <string name="notif_many_body">انتهت الأقفال لكل من: %1$s. لا تزال محجوبة.</string>
+    <string name="notif_many_body">انتهت الأقفال لكل من: %1$s. ستبقى محجوبة حتى تضغط على «إلغاء الحجب» في PreBlock.</string>
 
 
     <!-- Locked notification -->
