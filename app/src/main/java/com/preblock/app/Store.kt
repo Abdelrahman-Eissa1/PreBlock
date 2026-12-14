@@ -210,10 +210,14 @@ object Store {
     fun pauseProtection(ctx: Context, millis: Long) =
         prefs(ctx).edit().putLong(K_PAUSE, System.currentTimeMillis() + millis).apply()
 
-    /** True when PreBlock's own settings pages (uninstall, turn off) should be blocked. */
+    /**
+     * True when PreBlock's own settings pages (uninstall, turn off) should be blocked:
+     * only while a lock is running, or while strict mode is on and not paused.
+     * Without strict mode, PreBlock's app info page and uninstall always stay reachable.
+     */
     fun selfProtectionOn(ctx: Context): Boolean {
         if (isLocked(ctx)) return true
-        if (!hasPin(ctx)) return false
+        if (!strictMode(ctx) || !hasPin(ctx)) return false
         return System.currentTimeMillis() > prefs(ctx).getLong(K_PAUSE, 0L)
     }
 

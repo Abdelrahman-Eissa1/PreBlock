@@ -17,7 +17,8 @@ import androidx.core.content.ContextCompat
 
 /**
  * Watches which app is on screen and blocks:
- *  1. PreBlock's own settings pages, while protection is on (so it can't be uninstalled or turned off)
+ *  1. PreBlock's own settings pages, only in strict mode or during a lock (so it can't be uninstalled
+ *     or turned off on impulse). With strict mode off and no lock, they are never touched.
  *  2. a blocked app when it is opened
  *  3. a blocked app's page or search in the Play Store (so it can't be installed)
  *  4. a blocked app's website in a browser

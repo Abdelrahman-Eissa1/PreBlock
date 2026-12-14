@@ -110,6 +110,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         LockAlerts.schedule(this)
+        removeLeftoverAdmin()
         animateEntrance = true
         render()
     }
@@ -798,7 +799,7 @@ class MainActivity : AppCompatActivity() {
         card.addView(pillButton(getString(if (hasPin) R.string.pin_change else R.string.pin_set), filled = false) {
             changePin()
         }, LinearLayout.LayoutParams(match, wrap))
-        if (hasPin && !locked) {
+        if (hasPin && !locked && Store.strictMode(this)) {
             card.addView(TextView(this).apply {
                 text = getString(R.string.pause_protection)
                 textSize = 14f
@@ -1383,7 +1384,7 @@ class MainActivity : AppCompatActivity() {
                 dialog?.dismiss()
                 toggleStrict()
             })
-            if (hasPin && !locked) {
+            if (hasPin && !locked && Store.strictMode(this)) {
                 addRow(list, settingRow(getString(R.string.pause_protection), null, chevron()) {
                     dialog?.dismiss()
                     pauseProtection()
@@ -1415,6 +1416,17 @@ class MainActivity : AppCompatActivity() {
     private fun adminActive(): Boolean =
         (getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager)
             .isAdminActive(AdminReceiver.component(this))
+
+    /** The device admin belongs to strict mode only: if strict mode is off, make sure it is gone. */
+    private fun removeLeftoverAdmin() {
+        if (Store.strictMode(this) || !adminActive()) return
+        try {
+            (getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager)
+                .removeActiveAdmin(AdminReceiver.component(this))
+        } catch (e: Exception) {
+            // Already gone
+        }
+    }
 
     private fun toggleStrict() {
         if (Store.strictMode(this)) {

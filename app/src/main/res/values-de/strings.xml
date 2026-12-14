@@ -35,8 +35,8 @@
     <string name="lock_confirm_body">%1$s lang kannst du keine Apps entfernen, den Schutz nicht deaktivieren und PreBlock nicht deinstallieren. Das lässt sich nicht rückgängig machen.</string>
 
     <string name="pin_title">PIN</string>
-    <string name="pin_off">Lege eine PIN fest, damit niemand ohne sie Apps entfernen oder PreBlock deinstallieren kann. Praktisch, wenn ein Freund oder ein Elternteil die PIN verwahrt.</string>
-    <string name="pin_on">Eine PIN ist festgelegt. Du brauchst sie, um Apps zu entfernen oder den Schutz zu pausieren.</string>
+    <string name="pin_off">Lege eine PIN fest, damit niemand ohne sie Apps entfernen kann. Auch der strenge Modus braucht sie. Praktisch, wenn ein Freund oder ein Elternteil die PIN verwahrt.</string>
+    <string name="pin_on">Eine PIN ist festgelegt. Du brauchst sie, um Apps zu entfernen oder den strengen Modus auszuschalten.</string>
     <string name="pin_set">PIN festlegen</string>
     <string name="pin_change">PIN ändern</string>
     <string name="pin_enter">PIN eingeben</string>

@@ -36,8 +36,8 @@
     <string name="lock_confirm_body">For %1$s you won\'t be able to remove apps, turn off protection or uninstall PreBlock. This can\'t be undone.</string>
 
     <string name="pin_title">PIN</string>
-    <string name="pin_off">Set a PIN so nobody can remove apps or uninstall PreBlock without it. Handy if a friend or parent keeps the PIN.</string>
-    <string name="pin_on">A PIN is set. You need it to remove apps or pause protection.</string>
+    <string name="pin_off">Set a PIN so nobody can remove apps without it. Strict mode also needs it. Handy if a friend or parent keeps the PIN.</string>
+    <string name="pin_on">A PIN is set. You need it to remove apps or turn off strict mode.</string>
     <string name="pin_set">Set PIN</string>
     <string name="pin_change">Change PIN</string>
     <string name="pin_enter">Enter your PIN</string>
