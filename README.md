@@ -18,6 +18,12 @@ Most app blockers either lock the whole Play Store, only work for parents managi
 
 **Status:** in development, preparing for release on Google Play.
 
+## Screenshots
+
+| Home | Commitment lock | Strict mode | Settings |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/home.jpg" width="200" alt="Home screen with protection on and a blocked app"> | <img src="docs/screenshots/commitment-lock.jpg" width="200" alt="Commitment lock countdown"> | <img src="docs/screenshots/strict-mode.jpg" width="200" alt="Strict mode confirmation dialog"> | <img src="docs/screenshots/settings.jpg" width="200" alt="Settings sheet"> |
+
 ## Features
 
 - **Block before install**: detects a blocked app's page or search in the Play Store and sends the user back; if a download already started, it taps the store's Cancel button.
